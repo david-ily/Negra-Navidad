@@ -1489,10 +1489,7 @@ function render(nowMs) {
 const now = nowMs * 0.001;
 if (!paused) elapsed += now - previous;
 previous = now;
-if (openTime < 0.0 && elapsed >= 16.0 && !scrollTriggered) {
-scrollTriggered = true;
-tapHint.classList.remove('hidden');
-}
+
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 const width = Math.floor(window.innerWidth * dpr);
 const height = Math.floor(window.innerHeight * dpr);
