@@ -36,53 +36,58 @@ canvas {
 
 #scroll-overlay {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-evenly;
   background: rgba(3, 7, 16, 0.42);
-  padding: 6px 12px;
+  padding: 6px 14px;
   transition: opacity 0.6s ease;
   z-index: 20;
 }
 
-/* Título con aire suficiente arriba para que Chrome móvil no lo corte */
 .main-banner {
   font-family: 'PlaylistScript', cursive;
-  font-size: clamp(22px, 5.2vh, 44px);
+  font-size: clamp(20px, 5.2dvh, 42px);
   font-weight: normal;
-  line-height: 0.96;
+  line-height: 0.95;
   text-align: center;
   color: #52b8ff;
   text-shadow: 0 0 14px rgba(50, 145, 255, 0.85), 0 2px 6px rgba(0, 0, 0, 0.95);
-  margin-top: 4px;
-  margin-bottom: clamp(4px, 1vh, 10px);
+  margin: 0;
+  flex-shrink: 0;
 }
 
 .stage-horizontal {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(8px, 2vw, 24px);
+  gap: clamp(10px, 2.5vw, 28px);
   width: min(96vw, 1140px);
+  flex: 1;
+  max-height: 82dvh;
 }
 
 .polaroid-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(5px, 1.2vh, 14px);
+  justify-content: center;
+  gap: clamp(4px, 1.2dvh, 14px);
+  height: 100%;
   z-index: 22;
   flex-shrink: 0;
 }
 
-/* Fotos Polaroid más grandes y visibles en celular */
 .polaroid {
   background: #fdfbf7;
-  padding: 4px 4px 12px 4px;
+  padding: 4px 4px 10px 4px;
   border-radius: 3px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
-  width: clamp(84px, 15vw, 145px);
+  width: clamp(92px, 17vw, 150px);
   opacity: 0;
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
   cursor: pointer;
@@ -93,7 +98,7 @@ canvas {
 
 .polaroid img {
   width: 100%;
-  height: clamp(64px, 19vh, 126px);
+  height: clamp(66px, 20dvh, 128px);
   object-fit: cover;
   display: block;
   background: #cfc3ae;
@@ -107,12 +112,11 @@ canvas {
 .scroll-open .p3 { transform: rotate(-4deg) translateX(-1px) scale(1); transition-delay: 2.50s; }
 .scroll-open .p6 { transform: rotate(5deg) translateX(1px) scale(1);  transition-delay: 2.95s; }
 
-/* Pergamino Central bien proporcionado entre las 6 fotos */
 .parchment {
   position: relative;
   flex: 1;
-  max-width: 440px;
-  min-width: 230px;
+  max-width: 420px;
+  min-width: 220px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -125,7 +129,7 @@ canvas {
 
 .roll {
   width: 102%;
-  height: clamp(13px, 2.2vh, 18px);
+  height: clamp(12px, 2.2dvh, 18px);
   border-radius: 10px;
   background: linear-gradient(180deg, #cbb894 0%, #a8936c 50%, #7d6a47 100%);
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.75), inset 0 1px 3px rgba(255, 255, 255, 0.45);
@@ -144,7 +148,7 @@ canvas {
   transition: max-height 1.4s cubic-bezier(0.25, 1, 0.35, 1);
 }
 
-.parchment.unrolled .paper-body { max-height: 72vh; }
+.parchment.unrolled .paper-body { max-height: 64dvh; }
 
 .letter-content {
   padding: clamp(8px, 1.8vh, 18px) clamp(8px, 1.5vw, 16px);
