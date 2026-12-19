@@ -34,7 +34,6 @@ canvas {
   pointer-events: none !important;
 }
 
-/* Contenedor de la carta + Polaroids */
 #scroll-overlay {
   position: fixed;
   inset: 0;
@@ -43,46 +42,47 @@ canvas {
   align-items: center;
   justify-content: center;
   background: rgba(3, 7, 16, 0.42);
-  padding: 6px 10px 44px 10px;
+  padding: 6px 12px;
   transition: opacity 0.6s ease;
   z-index: 20;
 }
 
-/* Título arriba como en tu Python (wy = 5.10, azul brillante) */
+/* Título con aire suficiente arriba para que Chrome móvil no lo corte */
 .main-banner {
   font-family: 'PlaylistScript', cursive;
-  font-size: clamp(24px, 5.5vh, 48px);
+  font-size: clamp(22px, 5.2vh, 44px);
   font-weight: normal;
-  line-height: 0.98;
+  line-height: 0.96;
   text-align: center;
   color: #52b8ff;
   text-shadow: 0 0 14px rgba(50, 145, 255, 0.85), 0 2px 6px rgba(0, 0, 0, 0.95);
+  margin-top: 4px;
   margin-bottom: clamp(4px, 1vh, 10px);
 }
 
-/* Disposición horizontal: 3 Polaroid Izq | Pergamino | 3 Polaroid Der */
 .stage-horizontal {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 2vw, 26px);
-  width: 100%;
-  max-width: 1120px;
+  justify-content: space-between;
+  gap: clamp(8px, 2vw, 24px);
+  width: min(96vw, 1140px);
 }
 
 .polaroid-col {
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 1.1vh, 12px);
+  gap: clamp(5px, 1.2vh, 14px);
   z-index: 22;
+  flex-shrink: 0;
 }
 
+/* Fotos Polaroid más grandes y visibles en celular */
 .polaroid {
   background: #fdfbf7;
   padding: 4px 4px 12px 4px;
   border-radius: 3px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.82);
-  width: clamp(64px, 12vw, 134px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+  width: clamp(84px, 15vw, 145px);
   opacity: 0;
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
   cursor: pointer;
@@ -93,25 +93,26 @@ canvas {
 
 .polaroid img {
   width: 100%;
-  height: clamp(50px, 15vh, 114px);
+  height: clamp(64px, 19vh, 126px);
   object-fit: cover;
   display: block;
   background: #cfc3ae;
 }
 
-/* Entrada una por una */
 .scroll-open .polaroid { opacity: 1; }
-.scroll-open .p1 { transform: rotate(-7deg) translateX(-3px) scale(1); transition-delay: 0.70s; }
-.scroll-open .p4 { transform: rotate(6deg) translateX(3px) scale(1);  transition-delay: 1.15s; }
-.scroll-open .p2 { transform: rotate(5deg) translateX(3px) scale(1);  transition-delay: 1.60s; }
-.scroll-open .p5 { transform: rotate(-6deg) translateX(-3px) scale(1); transition-delay: 2.05s; }
-.scroll-open .p3 { transform: rotate(-5deg) translateX(-2px) scale(1); transition-delay: 2.50s; }
-.scroll-open .p6 { transform: rotate(5deg) translateX(2px) scale(1);  transition-delay: 2.95s; }
+.scroll-open .p1 { transform: rotate(-6deg) translateX(-2px) scale(1); transition-delay: 0.70s; }
+.scroll-open .p4 { transform: rotate(6deg) translateX(2px) scale(1);  transition-delay: 1.15s; }
+.scroll-open .p2 { transform: rotate(4deg) translateX(2px) scale(1);  transition-delay: 1.60s; }
+.scroll-open .p5 { transform: rotate(-5deg) translateX(-2px) scale(1); transition-delay: 2.05s; }
+.scroll-open .p3 { transform: rotate(-4deg) translateX(-1px) scale(1); transition-delay: 2.50s; }
+.scroll-open .p6 { transform: rotate(5deg) translateX(1px) scale(1);  transition-delay: 2.95s; }
 
-/* Pergamino Central idéntico al tono envejecido del .py (cream = 0.74, 0.65, 0.48) */
+/* Pergamino Central bien proporcionado entre las 6 fotos */
 .parchment {
   position: relative;
-  width: clamp(250px, 48vw, 450px);
+  flex: 1;
+  max-width: 440px;
+  min-width: 230px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -124,7 +125,7 @@ canvas {
 
 .roll {
   width: 102%;
-  height: clamp(14px, 2.4vh, 19px);
+  height: clamp(13px, 2.2vh, 18px);
   border-radius: 10px;
   background: linear-gradient(180deg, #cbb894 0%, #a8936c 50%, #7d6a47 100%);
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.75), inset 0 1px 3px rgba(255, 255, 255, 0.45);
@@ -143,10 +144,10 @@ canvas {
   transition: max-height 1.4s cubic-bezier(0.25, 1, 0.35, 1);
 }
 
-.parchment.unrolled .paper-body { max-height: 68vh; }
+.parchment.unrolled .paper-body { max-height: 72vh; }
 
 .letter-content {
-  padding: clamp(8px, 2vh, 20px) clamp(10px, 1.8vw, 18px);
+  padding: clamp(8px, 1.8vh, 18px) clamp(8px, 1.5vw, 16px);
   text-align: center;
   opacity: 0;
   transition: opacity 0.8s ease 0.5s;
@@ -156,8 +157,8 @@ canvas {
 
 .letter-line {
   font-family: 'IndieFlower', 'Comic Sans MS', cursive;
-  font-size: clamp(11px, 2.25vh, 17.5px);
-  line-height: 1.38;
+  font-size: clamp(10.5px, 2.3vh, 17px);
+  line-height: 1.36;
   color: #0b0907;
   font-weight: 500;
 }
@@ -166,13 +167,12 @@ canvas {
   font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
 }
 
-/* Lazo rojo animado */
 .ribbon-svg {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 200px;
-  height: 80px;
+  width: 190px;
+  height: 76px;
   transform: translate(-50%, -50%);
   z-index: 4;
   pointer-events: none;
@@ -195,25 +195,7 @@ canvas {
 .parchment.untie .ribbon-band { stroke-dashoffset: 220; }
 .parchment.untie .ribbon-svg { opacity: 0; }
 
-/* Botón fijo abajo para alternar Ver árbol / Abrir carta */
-.close-btn {
-  position: fixed;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 36;
-  background: rgba(12, 22, 38, 0.88);
-  color: #ffe39f;
-  border: 1px solid rgba(255, 215, 130, 0.5);
-  border-radius: 999px;
-  padding: 7px 18px;
-  font-family: inherit;
-  font-size: 13px;
-  cursor: pointer;
-  transition: opacity 0.4s ease;
-}
-
-/* Modal foto ampliada */
+/* Modal foto ampliada al tocarla */
 #photo-modal {
   position: fixed;
   inset: 0;
@@ -228,19 +210,19 @@ canvas {
 .modal-card {
   opacity: 1 !important;
   transform: scale(1) !important;
-  width: min(75vh, 330px) !important;
+  width: min(76vh, 330px) !important;
   padding: 10px 10px 26px 10px !important;
 }
 
-.modal-card img { height: min(60vh, 270px) !important; }
+.modal-card img { height: min(62vh, 275px) !important; }
 
 /* Controles arriba a la derecha */
 #mini-controls {
   position: fixed;
-  top: 10px;
-  right: 10px;
+  top: 8px;
+  right: 8px;
   display: flex;
-  gap: 6px;
+  gap: 5px;
   z-index: 36;
 }
 
@@ -249,8 +231,8 @@ canvas {
   color: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
 }
