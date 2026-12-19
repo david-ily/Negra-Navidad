@@ -1409,73 +1409,82 @@ let openTime = -1.0;
 let scrollTriggered = false;
 let timers = Array.of();
 let previous = performance.now() * 0.001;
-const tapHint = document.getElementById('tap-hint');
-const scrollOverlay = document.getElementById('scroll-overlay');
-const parchment = document.getElementById('parchment');
-const closeScrollBtn = document.getElementById('close-scroll');
-const btnPlay = document.getElementById('btn-play');
-const btnRestart = document.getElementById('btn-restart');
-function clearTimers() {
-for (const id of timers) clearTimeout(id);
-timers = Array.of();
-}
-function triggerGiftOpen() {
-startMusic();
-if (openTime >= 0.0 || elapsed < 15.8) return;
-openTime = elapsed;
-tapHint.classList.add('hidden');
-timers.push(setTimeout(() => {
-scrollOverlay.classList.remove('hidden');
-parchment.classList.add('appear');
-}, 1400));
-timers.push(setTimeout(() => {
-parchment.classList.add('untie');
-}, 2200));
-timers.push(setTimeout(() => {
-parchment.classList.add('unrolled');
-scrollOverlay.classList.add('scroll-open');
-}, 2700));
-timers.push(setTimeout(() => {
-closeScrollBtn.classList.remove('hidden');
-}, 5200));
-}
-function restartAll() {
-clearTimers();
-elapsed = 0.0;
-openTime = -1.0;
-scrollTriggered = false;
-paused = false;
-btnPlay.textContent = '⏸ Pausar';
-tapHint.classList.add('hidden');
-scrollOverlay.classList.add('hidden');
-scrollOverlay.classList.remove('scroll-open');
-parchment.classList.remove('appear', 'untie', 'unrolled');
-closeScrollBtn.classList.add('hidden');
-previous = performance.now() * 0.001;
-}
-btnPlay.onclick = (e) => {
-e.stopPropagation();
-startMusic();
-const now = performance.now() * 0.001;
-if (!paused) elapsed += now - previous;
-previous = now;
-paused = !paused;
-btnPlay.textContent = paused ? '▶ Reanudar' : '⏸ Pausar';
-};
-btnRestart.onclick = (e) => {
-e.stopPropagation();
-startMusic();
-restartAll();
-};
-closeScrollBtn.onclick = (e) => {
-e.stopPropagation();
-const isHidden = scrollOverlay.classList.toggle('hidden');
-closeScrollBtn.textContent = isHidden ? 'Abrir carta 📜' : 'Ver árbol 🎄';
-};
-window.addEventListener('pointerdown', () => {
-startMusic();
-triggerGiftOpen();
-});
+  const scrollOverlay = document.getElementById('scroll-overlay');
+  const parchment = document.getElementById('parchment');
+  const toggleLetterBtn = document.getElementById('toggle-letter-btn');
+  const btnPlay = document.getElementById('btn-play');
+  const btnRestart = document.getElementById('btn-restart');
+
+  function clearTimers() {
+    for (const id of timers) clearTimeout(id);
+    timers = Array.of();
+  }
+
+  function triggerGiftOpen() {
+    startMusic();
+    if (openTime >= 0.0 || elapsed < 15.8) return;
+    openTime = elapsed;
+
+    timers.push(setTimeout(() => {
+      scrollOverlay.classList.remove('hidden');
+      parchment.classList.add('appear');
+    }, 1400));
+
+    timers.push(setTimeout(() => {
+      parchment.classList.add('untie');
+    }, 2200));
+
+    timers.push(setTimeout(() => {
+      parchment.classList.add('unrolled');
+      scrollOverlay.classList.add('scroll-open');
+    }, 2700));
+
+    timers.push(setTimeout(() => {
+      toggleLetterBtn.textContent = 'Ver árbol 🎄';
+      toggleLetterBtn.classList.remove('hidden');
+    }, 4500));
+  }
+
+  function restartAll() {
+    clearTimers();
+    elapsed = 0.0;
+    openTime = -1.0;
+    scrollTriggered = false;
+    paused = false;
+    btnPlay.textContent = '⏸ Pausar';
+    scrollOverlay.classList.add('hidden');
+    scrollOverlay.classList.remove('scroll-open');
+    parchment.classList.remove('appear', 'untie', 'unrolled');
+    toggleLetterBtn.classList.add('hidden');
+    previous = performance.now() * 0.001;
+  }
+
+  btnPlay.onclick = (e) => {
+    e.stopPropagation();
+    startMusic();
+    const now = performance.now() * 0.001;
+    if (!paused) elapsed += now - previous;
+    previous = now;
+    paused = !paused;
+    btnPlay.textContent = paused ? '▶ Reanudar' : '⏸ Pausar';
+  };
+
+  btnRestart.onclick = (e) => {
+    e.stopPropagation();
+    startMusic();
+    restartAll();
+  };
+
+  toggleLetterBtn.onclick = (e) => {
+    e.stopPropagation();
+    const isHidden = scrollOverlay.classList.toggle('hidden');
+    toggleLetterBtn.textContent = isHidden ? 'Abrir carta 📜' : 'Ver árbol 🎄';
+  };
+
+  window.addEventListener('pointerdown', () => {
+    startMusic();
+    triggerGiftOpen();
+  });
 function render(nowMs) {
 const now = nowMs * 0.001;
 if (!paused) elapsed += now - previous;
