@@ -849,6 +849,7 @@
   const POINT_VS = [
     "#version 300 es",
     "precision highp float;",
+    "precision highp int;",
     "uniform vec2 viewport;",
     "uniform vec2 framing;",
     "uniform float time;",
@@ -1093,6 +1094,7 @@
 const POINT_FS = [
 "#version 300 es",
 "precision highp float;",
+    "precision highp int;",
 "uniform sampler2D atlas;",
 "uniform int halos;",
 "flat in int letter;",
