@@ -1409,11 +1409,12 @@ let openTime = -1.0;
 let scrollTriggered = false;
 let timers = Array.of();
 let previous = performance.now() * 0.001;
-  const scrollOverlay = document.getElementById('scroll-overlay');
+    const scrollOverlay = document.getElementById('scroll-overlay');
   const parchment = document.getElementById('parchment');
-  const toggleLetterBtn = document.getElementById('toggle-letter-btn');
+  const photoModal = document.getElementById('photo-modal');
   const btnPlay = document.getElementById('btn-play');
   const btnRestart = document.getElementById('btn-restart');
+  let letterReady = false;
 
   function clearTimers() {
     for (const id of timers) clearTimeout(id);
@@ -1440,9 +1441,8 @@ let previous = performance.now() * 0.001;
     }, 2700));
 
     timers.push(setTimeout(() => {
-      toggleLetterBtn.textContent = 'Ver árbol 🎄';
-      toggleLetterBtn.classList.remove('hidden');
-    }, 4500));
+      letterReady = true;
+    }, 4200));
   }
 
   function restartAll() {
@@ -1450,12 +1450,12 @@ let previous = performance.now() * 0.001;
     elapsed = 0.0;
     openTime = -1.0;
     scrollTriggered = false;
+    letterReady = false;
     paused = false;
     btnPlay.textContent = '⏸ Pausar';
     scrollOverlay.classList.add('hidden');
     scrollOverlay.classList.remove('scroll-open');
     parchment.classList.remove('appear', 'untie', 'unrolled');
-    toggleLetterBtn.classList.add('hidden');
     previous = performance.now() * 0.001;
   }
 
@@ -1475,15 +1475,17 @@ let previous = performance.now() * 0.001;
     restartAll();
   };
 
-  toggleLetterBtn.onclick = (e) => {
-    e.stopPropagation();
-    const isHidden = scrollOverlay.classList.toggle('hidden');
-    toggleLetterBtn.textContent = isHidden ? 'Abrir carta 📜' : 'Ver árbol 🎄';
-  };
-
-  window.addEventListener('pointerdown', () => {
+  window.addEventListener('pointerdown', (e) => {
     startMusic();
-    triggerGiftOpen();
+    // Si están tocando los botones de arriba, una foto Polaroid o el visor ampliado, no alternar la carta
+    if (e.target.closest('#mini-controls') || e.target.closest('.polaroid') || !photoModal.classList.contains('hidden')) {
+      return;
+    }
+    if (openTime < 0.0) {
+      triggerGiftOpen();
+    } else if (letterReady) {
+      scrollOverlay.classList.toggle('hidden');
+    }
   });
 function render(nowMs) {
 const now = nowMs * 0.001;
