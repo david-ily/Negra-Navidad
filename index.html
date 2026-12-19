@@ -9,12 +9,10 @@
 <body>
   <canvas id="glcanvas"></canvas>
 
-  <!-- Música de fondo (suena al iniciar o al primer toque en pantalla) -->
+  <!-- Música de fondo -->
   <audio id="bg-music" src="assets/musica.mp3" autoplay loop preload="auto"></audio>
 
-  <!-- Aviso táctil sobre el regalo -->
-
-  <!-- Escena final: Título + 3 Polaroids Izquierda + Pergamino Central + 3 Polaroids Derecha -->
+  <!-- Escena final: Título arriba + 3 Polaroids Izq + Pergamino Centro + 3 Polaroids Der -->
   <div id="scroll-overlay" class="hidden">
     <h1 id="main-banner" class="main-banner">Feliz Navidad<br>Negristutis</h1>
 
@@ -45,13 +43,12 @@
             <p class="letter-line">realidad, porque te has esforzado</p>
             <p class="letter-line">muchísimo y te mereces lo mejor. Gracias</p>
             <p class="letter-line">por ser la mejor amiga de mi vida. Te quiero</p>
-            <p class="letter-line">negrita <span class="emoji">🫰🏽</span></p>
+            <p class="letter-line">negrita <span class="emoji">❤️✨</span></p>
           </div>
         </div>
 
         <div class="roll roll-bottom"></div>
 
-        <!-- Lazo rojo atado en el centro que se desata solo -->
         <svg id="red-ribbon" viewBox="0 0 320 120" class="ribbon-svg">
           <path class="ribbon-line" d="M 160 60 C 122 18, 90 46, 160 60 C 198 18, 230 46, 160 60" />
           <path class="ribbon-line" d="M 160 60 C 145 86, 128 102, 112 112" />
@@ -73,21 +70,22 @@
         </div>
       </div>
     </div>
-
-    <button id="close-scroll" class="close-btn hidden">Ver árbol 🎄</button>
   </div>
 
-  <!-- Visor para ver una foto en grande al tocarla -->
+  <!-- Botón fijo abajo para alternar entre Ver árbol y Abrir carta -->
+  <button id="toggle-letter-btn" class="close-btn hidden">Ver árbol 🎄</button>
+
+  <!-- Visor ampliado al tocar una Polaroid -->
   <div id="photo-modal" class="hidden" onclick="this.classList.add('hidden')">
     <div class="polaroid modal-card">
       <img id="modal-img" src="" alt="Foto ampliada" />
     </div>
   </div>
 
-  <!-- Únicos controles: Pausar y Repetir -->
+  <!-- Controles arriba a la derecha -->
   <div id="mini-controls">
-    <button id="btn-play" title="Pausar / Reanudar">⏸ Pausar</button>
-    <button id="btn-restart" title="Repetir desde el inicio">↻ Repetir</button>
+    <button id="btn-play">⏸ Pausar</button>
+    <button id="btn-restart">↻ Repetir</button>
   </div>
 
   <script src="app.js"></script>
