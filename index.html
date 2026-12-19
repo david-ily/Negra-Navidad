@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Navidad, Negristutis 🎄</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="glcanvas"></canvas>
+
+  <!-- Música de fondo (suena al iniciar o al primer toque en pantalla) -->
+  <audio id="bg-music" src="assets/musica.mp3" autoplay loop preload="auto"></audio>
+
+  <!-- Aviso táctil sobre el regalo -->
+  <div id="tap-hint" class="hidden">✨ Toca el regalo para abrir ✨</div>
+
+  <!-- Escena final: Título + 3 Polaroids Izquierda + Pergamino Central + 3 Polaroids Derecha -->
+  <div id="scroll-overlay" class="hidden">
+    <h1 id="main-banner" class="main-banner">Feliz Navidad<br>Negristutis</h1>
+
+    <div class="stage-horizontal">
+      <!-- 3 Fotos Polaroid Izquierda -->
+      <div class="polaroid-col left-col">
+        <div class="polaroid p1" onclick="zoomPhoto(this)">
+          <img data-name="foto1" alt="Recuerdo 1" />
+        </div>
+        <div class="polaroid p2" onclick="zoomPhoto(this)">
+          <img data-name="foto2" alt="Recuerdo 2" />
+        </div>
+        <div class="polaroid p3" onclick="zoomPhoto(this)">
+          <img data-name="foto3" alt="Recuerdo 3" />
+        </div>
+      </div>
+
+      <!-- Pergamino Central con Lazo Rojo -->
+      <div id="parchment" class="parchment">
+        <div class="roll roll-top"></div>
+
+        <div class="paper-body">
+          <div class="letter-content">
+            <p class="letter-line">En esta Navidad, solo quiero desearte que la</p>
+            <p class="letter-line">pases súper bien y tengas miles de motivos</p>
+            <p class="letter-line">para sonreír. Te deseo todo lo bueno en este</p>
+            <p class="letter-line">mundo y ojalá todos tus deseos se hagan</p>
+            <p class="letter-line">realidad, porque te has esforzado</p>
+            <p class="letter-line">muchísimo y te mereces lo mejor. Gracias</p>
+            <p class="letter-line">por ser la mejor amiga de mi vida. Te quiero</p>
+            <p class="letter-line">negrita <span class="emoji">🫰🏽</span></p>
+          </div>
+        </div>
+
+        <div class="roll roll-bottom"></div>
+
+        <!-- Lazo rojo atado en el centro que se desata solo -->
+        <svg id="red-ribbon" viewBox="0 0 320 120" class="ribbon-svg">
+          <path class="ribbon-line" d="M 160 60 C 122 18, 90 46, 160 60 C 198 18, 230 46, 160 60" />
+          <path class="ribbon-line" d="M 160 60 C 145 86, 128 102, 112 112" />
+          <path class="ribbon-line" d="M 160 60 C 175 86, 192 102, 208 112" />
+          <line class="ribbon-band" x1="160" y1="34" x2="160" y2="86" />
+        </svg>
+      </div>
+
+      <!-- 3 Fotos Polaroid Derecha -->
+      <div class="polaroid-col right-col">
+        <div class="polaroid p4" onclick="zoomPhoto(this)">
+          <img data-name="foto4" alt="Recuerdo 4" />
+        </div>
+        <div class="polaroid p5" onclick="zoomPhoto(this)">
+          <img data-name="foto5" alt="Recuerdo 5" />
+        </div>
+        <div class="polaroid p6" onclick="zoomPhoto(this)">
+          <img data-name="foto6" alt="Recuerdo 6" />
+        </div>
+      </div>
+    </div>
+
+    <button id="close-scroll" class="close-btn hidden">Ver árbol 🎄</button>
+  </div>
+
+  <!-- Visor para ver una foto en grande al tocarla -->
+  <div id="photo-modal" class="hidden" onclick="this.classList.add('hidden')">
+    <div class="polaroid modal-card">
+      <img id="modal-img" src="" alt="Foto ampliada" />
+    </div>
+  </div>
+
+  <!-- Únicos controles: Pausar y Repetir -->
+  <div id="mini-controls">
+    <button id="btn-play" title="Pausar / Reanudar">⏸ Pausar</button>
+    <button id="btn-restart" title="Repetir desde el inicio">↻ Repetir</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
