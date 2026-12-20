@@ -56,6 +56,27 @@ canvas {
   z-index: 20;
 }
 
+/* 👇 PEGA ESTO JUSTO AQUÍ DEBAJO 👇 */
+.main-banner {
+  font-family: 'PlaylistScript', cursive;
+  font-size: clamp(32px, 5.4dvh, 48px);
+  font-weight: normal;
+  line-height: 0.94;
+  text-align: center;
+  color: #5bc2ff;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.92) 1px, transparent 1.2px),
+                    radial-gradient(rgba(82, 184, 255, 0.85) 1px, transparent 1.5px);
+  background-size: 3px 3px, 4px 4px;
+  background-position: 0 0, 1.5px 1.5px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: rgba(95, 195, 255, 0.82);
+  filter: drop-shadow(0 0 8px rgba(55, 160, 255, 0.85)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95));
+  margin: 0 0 6px 0;
+  flex-shrink: 0;
+  z-index: 26;
+}
+
 /* Título ASCII dibujado en Canvas idéntico al de Python */
 .main-banner-wrap {
   display: flex;
