@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Feliz Navidad, Negristutis </title>
-  <link rel="stylesheet" href="style.css?v=4 " />
+  <link rel="stylesheet" href="style.css?v=5 " />
 </head>
 <body>
   <canvas id="glcanvas"></canvas>
@@ -14,7 +14,10 @@
 
   <!-- Escena final: Título arriba + 3 Polaroids Izq + Pergamino Centro + 3 Polaroids Der -->
   <div id="scroll-overlay" class="hidden">
-    <h1 id="main-banner" class="main-banner">Feliz Navidad<br>Negristutis</h1>
+    <div class="main-banner-wrap">
+      <canvas id="banner-canvas" width="900" height="290"></canvas>
+    </div>
+
 
     <div class="stage-horizontal">
       <!-- 3 Fotos Polaroid Izquierda -->
@@ -88,6 +91,6 @@
     <button id="btn-restart"> Repetir</button>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
