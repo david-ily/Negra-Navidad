@@ -38,6 +38,50 @@
   }
   startMusic();
 
+    function drawAsciiTitle() {
+    const bCanvas = document.getElementById('banner-canvas');
+    if (!bCanvas) return;
+    const bCtx = bCanvas.getContext('2d');
+    const W = bCanvas.width, H = bCanvas.height;
+
+    const off = document.createElement('canvas');
+    off.width = W; off.height = H;
+    const oCtx = off.getContext('2d');
+    oCtx.fillStyle = '#000';
+    oCtx.fillRect(0, 0, W, H);
+    oCtx.font = '112px PlaylistScript, cursive';
+    oCtx.textAlign = 'center';
+    oCtx.textBaseline = 'middle';
+    oCtx.fillStyle = '#fff';
+    oCtx.fillText('Feliz Navidad', W / 2, H * 0.30);
+    oCtx.fillText('Negristutis', W / 2, H * 0.72);
+
+    const imgData = oCtx.getImageData(0, 0, W, H).data;
+    bCtx.clearRect(0, 0, W, H);
+    bCtx.font = 'bold 9px Consolas, monospace';
+    bCtx.textAlign = 'center';
+    bCtx.textBaseline = 'middle';
+
+    const chars = Array.of('@', '#', '*', '+');
+    for (let y = 0; y < H; y += 5) {
+      for (let x = 0; x < W; x += 5) {
+        const alpha = imgData[(y * W + x) * 4];
+        if (alpha > 115) {
+          const bright = ((x + y) % 3 === 0);
+          bCtx.fillStyle = bright ? 'rgba(155, 222, 255, 0.95)' : 'rgba(65, 168, 255, 0.9)';
+          const ch = chars[(x + y) % chars.length];
+          bCtx.fillText(ch, x + ((y % 2) - 0.5) * 1.5, y);
+        }
+      }
+    }
+  }
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(drawAsciiTitle);
+  } else {
+    setTimeout(drawAsciiTitle, 600);
+  }
+
+
   class RNG {
     constructor(seed) { this.state = seed >>> 0; }
     next() {
