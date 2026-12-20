@@ -64,6 +64,19 @@
       return probs.length - 1;
     }
   }
+  // Pausa la música al salir del navegador o cambiar de app, y la reanuda al volver
+  document.addEventListener('visibilitychange', () => {
+    if (!bgMusic) return;
+    if (document.hidden) {
+      bgMusic.pause();
+    } else if (musicStarted && !paused) {
+      bgMusic.play().catch(() => {});
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    if (bgMusic) bgMusic.pause();
+  });
 
   const TAU = Math.PI * 2;
   const GROUND = 0, NEEDLE = 1, METAL = 2, LIGHT = 3, STAR = 4, SNOW = 5,
