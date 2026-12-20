@@ -49,31 +49,30 @@ canvas {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 1.8dvh, 18px);
+  gap: clamp(6px, 1.5dvh, 16px);
   background: rgba(3, 7, 16, 0.35);
-  padding: 12px 8px;
+  padding: 10px 8px;
   transition: opacity 0.6s ease;
   z-index: 20;
 }
 
-/* Título estilo código/partículas brillantes como en Python */
-.main-banner {
-  font-family: 'PlaylistScript', cursive;
-  font-size: clamp(28px, 5.4dvh, 48px);
-  font-weight: normal;
-  line-height: 0.94;
-  text-align: center;
-  color: #5bc2ff;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.9) 1px, transparent 1.2px),
-                    radial-gradient(rgba(82, 184, 255, 0.85) 1px, transparent 1.5px);
-  background-size: 3px 3px, 4px 4px;
-  background-position: 0 0, 1.5px 1.5px;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: rgba(95, 195, 255, 0.82);
-  filter: drop-shadow(0 0 8px rgba(55, 160, 255, 0.85)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.95));
-  margin: 0;
+/* Título ASCII dibujado en Canvas idéntico al de Python */
+.main-banner-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 96vw;
+  max-width: 520px;
   flex-shrink: 0;
+  z-index: 24;
+  filter: drop-shadow(0 0 10px rgba(55, 165, 255, 0.75)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.95));
+}
+
+#banner-canvas {
+  width: 100%;
+  height: auto;
+  max-height: 15dvh;
+  display: block;
 }
 
 .stage-horizontal {
@@ -100,7 +99,7 @@ canvas {
   padding: 5px 5px 14px 5px;
   border-radius: 3px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.88);
-  width: clamp(88px, 14vw, 150px);
+  width: clamp(92px, 14.5vw, 155px);
   opacity: 0;
   transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
   cursor: pointer;
@@ -111,14 +110,14 @@ canvas {
 
 .polaroid img {
   width: 100%;
-  height: clamp(74px, 17dvh, 134px);
+  height: clamp(78px, 17.5dvh, 138px);
   object-fit: cover;
   object-position: center 20%;
   display: block;
   background: #cfc3ae;
 }
 
-/* Entrada escalonada con ángulos bien marcados */
+/* Entrada escalonada con inclinaciones marcadas */
 .scroll-open .polaroid { opacity: 1; }
 .scroll-open .p1 { transform: rotate(-11deg) scale(1); transition-delay: 0.70s; }
 .scroll-open .p4 { transform: rotate(9deg) scale(1);   transition-delay: 1.15s; }
@@ -127,7 +126,7 @@ canvas {
 .scroll-open .p3 { transform: rotate(-9deg) scale(1);  transition-delay: 2.50s; }
 .scroll-open .p6 { transform: rotate(10deg) scale(1);  transition-delay: 2.95s; }
 
-/* Pergamino con textura granulada de papel antiguo */
+/* Pergamino con textura granulada */
 .parchment {
   position: relative;
   flex: 1;
@@ -266,56 +265,72 @@ canvas {
 }
 
 /* =========================================================
-   CELULAR EN VERTICAL: 3 fotos arriba (más grandes y viradas) | pergamino | 3 fotos abajo
+   CELULAR EN VERTICAL: Fotos más grandes y acercadas a la carta
    ========================================================= */
 @media (orientation: portrait) and (max-width: 650px) {
   #scroll-overlay {
     justify-content: flex-start;
-    padding: 44px 6px 10px 6px;
-    gap: 8px;
+    padding: 40px 4px 8px 4px;
+    gap: 2px;
   }
 
-  .main-banner {
-    font-size: clamp(32px, 5dvh, 42px);
+  #banner-canvas {
+    max-height: 14dvh;
   }
 
   .stage-horizontal {
     flex-direction: column;
     width: 98vw;
-    gap: 10px;
+    gap: 0px;
   }
 
   .polaroid-col {
     flex-direction: row;
     width: 100%;
     justify-content: space-between;
-    padding: 0 4px;
-    gap: 6px;
+    padding: 0 2px;
+    gap: 4px;
+    z-index: 25;
+  }
+
+  /* Acercamos las fotos de arriba y abajo hacia el pergamino */
+  .left-col {
+    margin-bottom: -14px;
+  }
+
+  .right-col {
+    margin-top: -14px;
   }
 
   .left-col .polaroid { transform: translateY(-25px) scale(0.65) rotate(-18deg); }
   .right-col .polaroid { transform: translateY(25px) scale(0.65) rotate(18deg); }
 
+  /* Fotos Polaroid notablemente más grandes */
   .polaroid {
-    width: 31vw;
-    max-width: 132px;
+    width: 32.2vw;
+    max-width: 144px;
     padding: 4px 4px 12px 4px;
   }
 
   .polaroid img {
-    height: 36vw;
-    max-height: 152px;
+    height: 41vw;
+    max-height: 175px;
     object-position: center 20%;
   }
 
   .parchment {
-    width: 94vw;
-    max-width: 400px;
+    width: 95vw;
+    max-width: 410px;
+    z-index: 21;
+  }
+
+  .letter-content {
+    padding: 14px 10px;
   }
 
   .letter-line {
-    font-size: clamp(11.5px, 3.3vw, 14.5px);
-    line-height: 1.34;
+    font-size: clamp(11px, 3.2vw, 14px);
+    line-height: 1.32;
   }
 }
 
@@ -325,13 +340,12 @@ canvas {
 @media (orientation: landscape) and (max-height: 520px) {
   #scroll-overlay {
     justify-content: flex-start;
-    padding: 10px 14px 8px 14px;
-    gap: 4px;
+    padding: 8px 14px 8px 14px;
+    gap: 2px;
   }
 
-  .main-banner {
-    font-size: clamp(22px, 6.5dvh, 30px);
-    margin-top: 2px;
+  #banner-canvas {
+    max-height: 16dvh;
   }
 
   .stage-horizontal {
@@ -348,12 +362,12 @@ canvas {
   }
 
   .polaroid {
-    width: clamp(76px, 20dvh, 98px);
+    width: clamp(78px, 20.5dvh, 102px);
     padding: 3px 3px 9px 3px;
   }
 
   .polaroid img {
-    height: clamp(56px, 17.5dvh, 78px);
+    height: clamp(58px, 18dvh, 80px);
   }
 
   .parchment {
