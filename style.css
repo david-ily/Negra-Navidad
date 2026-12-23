@@ -186,7 +186,7 @@ canvas {
   background:
     radial-gradient(circle at 50% 12%, rgba(255, 248, 232, 0.92), rgba(235, 217, 186, 0.96) 70%, rgba(205, 181, 142, 0.98) 100%);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(145, 108, 58, 0.25);
-  transition: max-height 1.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: max-height 2.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .parchment.unrolled .paper-body {
@@ -210,7 +210,7 @@ canvas {
   padding: clamp(12px, 2.2dvh, 22px) clamp(12px, 2vw, 20px);
   text-align: center;
   opacity: 0;
-  transition: opacity 0.4s ease 0.25s;
+  transition: opacity 0.9s ease 0.85s;
 }
 
 .parchment.unrolled .letter-content { opacity: 1; }
@@ -223,7 +223,7 @@ canvas {
   margin-bottom: 6px;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 0.5s ease, transform 0.5s ease;
+  transition: opacity 1s ease, transform 1s ease;
 }
 
 .parchment.show-heading .letter-heading {
@@ -249,7 +249,7 @@ canvas {
   transform: translate(-50%, -50%);
   z-index: 4;
   pointer-events: none;
-  transition: opacity 0.35s ease, transform 0.45s ease;
+  transition: opacity 0.9s ease, transform 1.1s ease;
 }
 
 .ribbon-line, .ribbon-band {
@@ -277,7 +277,7 @@ canvas {
   border-radius: 50%;
   background: radial-gradient(circle, #fff8d6 0%, #f5be4f 55%, transparent 100%);
   opacity: 0;
-  animation: bokehFloat 2.4s ease-out forwards;
+  animation: bokehFloat 3.6s ease-out forwards;
 }
 
 @keyframes bokehFloat {
