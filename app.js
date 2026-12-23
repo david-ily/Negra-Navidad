@@ -1621,6 +1621,7 @@ let previous = performance.now() * 0.001;
     previous = performance.now() * 0.001;
   }
 
+ if (btnPlay) {
   btnPlay.onclick = (e) => {
     e.stopPropagation();
     startMusic();
@@ -1630,12 +1631,16 @@ let previous = performance.now() * 0.001;
     paused = !paused;
     btnPlay.textContent = paused ? '▶ Reanudar' : '⏸ Pausar';
   };
+}
 
+if (btnRestart) {
   btnRestart.onclick = (e) => {
     e.stopPropagation();
     startMusic();
     restartAll();
   };
+}
+
 
   window.addEventListener('pointerdown', (e) => {
     startMusic();
