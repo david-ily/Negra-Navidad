@@ -512,15 +512,20 @@ canvas {
     max-height 3.2s cubic-bezier(0.22, 1, 0.36, 1),
     clip-path 3.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-
-#parchment.unrolled .paper-body,
-.scroll-open #parchment .paper-body {
-  max-height: 68dvh !important;
-  clip-path: inset(0 0 0 0) !important;
+/* Recuperar los rodillos del pergamino */
+#parchment .roll,
+#parchment .roll-top,
+#parchment .roll-bottom {
+  display: block !important;
+  height: clamp(15px, 2.5dvh, 21px) !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
-#parchment .letter-content {
-  transition: opacity 1.1s ease 1.2s !important;
+/* Asegurar que el pergamino se despliegue y no quede pegado arriba */
+#parchment .paper-body {
+  width: 96% !important;
+  overflow: hidden !important;
 }
 
 
