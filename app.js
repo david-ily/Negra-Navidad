@@ -73,6 +73,7 @@
       return probs.length - 1;
     }
   }
+
   // Pausa la música al salir del navegador o cambiar de app, y la reanuda al volver
   document.addEventListener('visibilitychange', () => {
     if (!bgMusic) return;
@@ -102,6 +103,11 @@
   function scaleVec(v, s) { return Array.of(v.at(0) * s, v.at(1) * s, v.at(2) * s); }
   function addVec(a, b) { return Array.of(a.at(0) + b.at(0), a.at(1) + b.at(1), a.at(2) + b.at(2)); }
 
+  function smootherstep(edge0, edge1, x) {
+    const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  }
+
   function compileShader(type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);
@@ -124,6 +130,7 @@
     }
     return prog;
   }
+
   function makeAtlas() {
     const c = document.createElement('canvas');
     c.width = 16 * CELL;
@@ -220,6 +227,7 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return tex;
   }
+
   function makeNoiseTexture(rng) {
     const N = 256;
     const base = new Float32Array(N * N * 3);
@@ -326,6 +334,7 @@
     }
     return new Float32Array(verts);
   }
+
   class Composition {
     constructor() {
       this.rng = new RNG(251225);
@@ -470,6 +479,7 @@
       }
       this.halo(tip, GOLD, 0.44, GLINT, 0.0, cue, tip);
     }
+
     garland() {
       const bulbs = Array.of(GOLD, Array.of(1.0, 0.87, 0.58), GOLD, Array.of(1.0, 0.53, 0.23));
       for (let i = 0; i < 1450; i++) {
@@ -641,7 +651,7 @@
     }
   }
 
-  function prepareMessageParticles(composition) {
+  function addMessageParticles(composition) {
     const W = 1200, H = 420;
     const off = document.createElement('canvas');
     off.width = W;
@@ -670,13 +680,17 @@
       }
     }
     if (maxX < minX || maxY < minY) {
-      throw new Error('La fuente Playlist-Script no produjo píxeles para el título.');
+      throw new Error('La fuente PlaylistScript no produjo píxeles para el título.');
     }
 
     const centerX = (minX + maxX) * 0.5;
     const centerY = (minY + maxY) * 0.5;
-    const scale = 2.4 / Math.max(1.0, maxX - minX);
+    const spanX = Math.max(1.0, maxX - minX);
+    const spanY = Math.max(1.0, maxY - minY);
+    const glyphs = '@#';
+    const tint = Array.of(0.32, 0.72, 1.0);
     const particles = Array.of();
+
     for (let y = 0; y < H; y += 2) {
       for (let x = 0; x < W; x += 2) {
         let sampleX = x, sampleY = y, coverage = 0;
@@ -693,15 +707,19 @@
         if (coverage <= 120) continue;
         const delay = composition.motionRng.uniform(0.05, 0.45);
         const seed = composition.motionRng.next();
+        const glyph = glyphs.charAt(composition.rng.integers(glyphs.length));
         particles.push({
-          x: (sampleX - centerX) * scale,
-          y: (sampleY - centerY) * scale,
+          nx: (sampleX - centerX) / spanX,
+          ny: (sampleY - centerY) / spanY,
           delay,
-          seed
+          duration: 0.95,
+          seed,
+          glyph,
+          color: tint
         });
       }
     }
-    console.info('Partículas del título preparadas:', particles.length);
+    console.info('Partículas del título preparadas para banner-canvas:', particles.length);
     return particles;
   }
 
@@ -764,6 +782,7 @@
     "  gl_Position = vec4(uv, 0.0, 1.0);",
     "}"
   ].join("\n");
+
   const LANDSCAPE_FS = [
     "#version 300 es",
     "precision highp float;",
@@ -932,6 +951,7 @@
     "out vec4 frag;",
     "void main() { frag = texture(image, uv * 0.5 + 0.5); }"
   ].join("\n");
+
   const POINT_VS = [
     "#version 300 es",
     "precision highp float;",
@@ -981,18 +1001,12 @@
     "  return mix(mix(mix(a, b, u), mix(b, c, u), u), mix(mix(b, c, u), mix(c, d, u), u), u);",
     "}",
     "void choreograph(inout vec3 p, inout float pointSize, out float accent) {",
-    "  float age = time - (kind == MESSAGE ? openTime + 1.4 + cue.x : cue.x);",
+    "  float age = time - cue.x;",
     "  float u = clamp(age / cue.y, 0.0, 1.0);",
     "  float e = smoother(u);",
     "  float seed = cue.z;",
     "  accent = 0.0;",
-    "  if (kind == MESSAGE) {",
-    "    vec3 swirl = vec3(0.35 * sin(seed * 6.28318 + u * 4.0) * (1.0 - e),",
-    "                      0.25 * sin(u * 3.14159), 0.20 * (1.0 - e));",
-    "    p = mix(anchor, p, e) + swirl;",
-    "    p.y += 0.03 * sin(time * 2.1 + seed * 6.28318) * e;",
-    "    opacity = smoothstep(0.0, 0.25, u);",
-    "  } else if (kind == SEED) {",
+    "  if (kind == SEED) {",
     "    float release = 1.0 - smoothstep(2.0, 2.78, time);",
     "    if (seed < 0.0) {",
     "      opacity = 0.74 * e * release;",
@@ -1115,8 +1129,7 @@
     "  kind = int(material);",
     "  letter = int(glyph);",
     "  float angle = time * 0.095 - 1.20;",
-    "  if ((kind == MESSAGE && (openTime < 0.0 || time < openTime + 1.4 + cue.x))",
-    "      || (kind != MESSAGE && time < cue.x) || (kind == SEED && time >= 2.78)",
+    "  if (time < cue.x || (kind == SEED && time >= 2.78)",
     "      || (kind == STAR && halos == 1 && cue.z >= 0.0 && time >= cue.x + cue.y)",
     "      || (kind == TRAIL && time >= cue.x + 0.55)",
     "      || (kind == GLINT && (time < cue.x + cue.y - 0.09 || time >= cue.x + cue.y + 0.31))) {",
@@ -1141,7 +1154,7 @@
     "    opacity *= smoothstep(0.4, 3.0, time);",
     "  } else if (kind == STAR) {",
     "    p = spin(p, 0.44 * sin(angle));",
-    "  } else if (kind == PARCEL || kind == RIBBON || kind == BOW || kind == MESSAGE) {",
+    "  } else if (kind == PARCEL || kind == RIBBON || kind == BOW) {",
     "  } else {",
     "    p = spin(p, angle);",
     "  }",
@@ -1153,69 +1166,71 @@
     "  gl_Position = vec4(vec2(camera.x, camera.y * cs - camera.z * sn) * scale,",
     "                     depth * (41.0 / 39.0) - 80.0 / 39.0, depth);",
     "  gl_PointSize = max(1.0, pointSize * viewport.y * 7.0 / (halfH * depth));",
-"  vec3 key = normalize(vec3(-0.65, 0.81, 0.78));",
-"  float diffuse = max(0.0, dot(n, key));",
-"  ink = pigment;",
-"  if (kind == NEEDLE || kind == TRUNK) {",
-"    float rim = max(dot(n, normalize(vec3(0.64, 0.55, -0.65))), 0.0);",
-"    float shade = 0.43 + 0.80 * diffuse + 0.30 * rim;",
-"    float warmth = 0.5 + 0.5 * sin(6.7 * p.y + 2.1 * p.z + time * 0.73);",
-"    ink *= shade * mix(0.78, 1.06, smoothstep(-1.3, 1.0, p.z));",
-"    ink += vec3(0.085, 0.034, 0.004) * pow(warmth, 5.0) * diffuse;",
-"  } else if (kind == METAL) {",
-"    vec3 halfVector = normalize(key + normalize(vec3(0.0, 5.13, 13.84) - p));",
-"    float highlight = pow(max(dot(n, halfVector), 0.0), 22.0);",
-"    ink = pigment * (0.39 + 0.7 * diffuse) + highlight * vec3(1.0, 0.89, 0.71);",
-"  } else if (kind == LIGHT || kind == STAR) {",
-"    float flicker = 0.78 + 0.22 * sin(time * 1.83 + phase);",
-"    ink = pigment * (kind == LIGHT ? flicker : 1.0);",
-"    if (halos == 1) {",
-"      opacity *= flicker * (kind == LIGHT ? 0.19 + 0.78 * smoothstep(-0.2, 0.7, p.z) : 0.80);",
-"    }",
-"  } else if (kind == SNOW) {",
-"    opacity *= (0.40 + 0.59 * smoothstep(-8.0, 5.0, p.z)) * (0.81 + 0.19 * sin(phase + time));",
-"  } else if (kind == PARCEL || kind == RIBBON || kind == BOW || kind == WIRE) {",
-"    ink *= 0.86 + 0.14 * cos(angle - 0.3);",
-"  }",
-"  if (accent > 0.0) ink = mix(ink, vec3(1.0, 0.81, 0.42), accent);",
-"  if (time > 15.37 && time < 16.0 && (kind == NEEDLE || kind == METAL || kind == LIGHT)) {",
-"    float crest = 6.46 - 11.6 * (time - 15.37);",
-"    float wave = 1.0 - smoothstep(0.0, 0.75, abs(position.y - crest));",
-"    ink += vec3(0.36, 0.23, 0.075) * wave;",
-"  }",
-"}"
-].join("\n");
-const POINT_FS = [
-"#version 300 es",
-"precision highp float;",
+    "  vec3 key = normalize(vec3(-0.65, 0.81, 0.78));",
+    "  float diffuse = max(0.0, dot(n, key));",
+    "  ink = pigment;",
+    "  if (kind == NEEDLE || kind == TRUNK) {",
+    "    float rim = max(dot(n, normalize(vec3(0.64, 0.55, -0.65))), 0.0);",
+    "    float shade = 0.43 + 0.80 * diffuse + 0.30 * rim;",
+    "    float warmth = 0.5 + 0.5 * sin(6.7 * p.y + 2.1 * p.z + time * 0.73);",
+    "    ink *= shade * mix(0.78, 1.06, smoothstep(-1.3, 1.0, p.z));",
+    "    ink += vec3(0.085, 0.034, 0.004) * pow(warmth, 5.0) * diffuse;",
+    "  } else if (kind == METAL) {",
+    "    vec3 halfVector = normalize(key + normalize(vec3(0.0, 5.13, 13.84) - p));",
+    "    float highlight = pow(max(dot(n, halfVector), 0.0), 22.0);",
+    "    ink = pigment * (0.39 + 0.7 * diffuse) + highlight * vec3(1.0, 0.89, 0.71);",
+    "  } else if (kind == LIGHT || kind == STAR) {",
+    "    float flicker = 0.78 + 0.22 * sin(time * 1.83 + phase);",
+    "    ink = pigment * (kind == LIGHT ? flicker : 1.0);",
+    "    if (halos == 1) {",
+    "      opacity *= flicker * (kind == LIGHT ? 0.19 + 0.78 * smoothstep(-0.2, 0.7, p.z) : 0.80);",
+    "    }",
+    "  } else if (kind == SNOW) {",
+    "    opacity *= (0.40 + 0.59 * smoothstep(-8.0, 5.0, p.z)) * (0.81 + 0.19 * sin(phase + time));",
+    "  } else if (kind == PARCEL || kind == RIBBON || kind == BOW || kind == WIRE) {",
+    "    ink *= 0.86 + 0.14 * cos(angle - 0.3);",
+    "  }",
+    "  if (accent > 0.0) ink = mix(ink, vec3(1.0, 0.81, 0.42), accent);",
+    "  if (time > 15.37 && time < 16.0 && (kind == NEEDLE || kind == METAL || kind == LIGHT)) {",
+    "    float crest = 6.46 - 11.6 * (time - 15.37);",
+    "    float wave = 1.0 - smoothstep(0.0, 0.75, abs(position.y - crest));",
+    "    ink += vec3(0.36, 0.23, 0.075) * wave;",
+    "  }",
+    "}"
+  ].join("\n");
+
+  const POINT_FS = [
+    "#version 300 es",
+    "precision highp float;",
     "precision highp int;",
-"uniform sampler2D atlas;",
-"uniform int halos;",
-"flat in int letter;",
-"flat in int kind;",
-"in vec3 ink;",
-"in float opacity;",
-"out vec4 frag;",
-"void main() {",
-"  vec2 uv = gl_PointCoord;",
-"  if (halos == 1) {",
-"    vec2 d = uv * 2.0 - 1.0;",
-"    float r = length(d);",
-"    float a = exp(-3.9 * r) * max(0.0, 1.0 - r);",
-"    if (kind == 4) {",
-"      vec2 crossRay = abs(d);",
-"      a += 0.18 * exp(-38.0 * min(crossRay.x, crossRay.y)) * pow(max(1.0 - r, 0.0), 2.0);",
-"    }",
-"    frag = vec4(ink, a * opacity);",
-"  } else {",
-"    vec2 cell = vec2(float(letter % 16), float(letter / 16));",
-"    float coverage = texture(atlas, (cell + uv) / vec2(16.0, 6.0)).r;",
-"    if (coverage < 0.067 || opacity < 0.01) discard;",
-"    frag = vec4(ink, min(1.0, coverage * 1.27) * opacity);",
-"  }",
-"}"
-].join("\n");
-class WinterForest {
+    "uniform sampler2D atlas;",
+    "uniform int halos;",
+    "flat in int letter;",
+    "flat in int kind;",
+    "in vec3 ink;",
+    "in float opacity;",
+    "out vec4 frag;",
+    "void main() {",
+    "  vec2 uv = gl_PointCoord;",
+    "  if (halos == 1) {",
+    "    vec2 d = uv * 2.0 - 1.0;",
+    "    float r = length(d);",
+    "    float a = exp(-3.9 * r) * max(0.0, 1.0 - r);",
+    "    if (kind == 4) {",
+    "      vec2 crossRay = abs(d);",
+    "      a += 0.18 * exp(-38.0 * min(crossRay.x, crossRay.y)) * pow(max(1.0 - r, 0.0), 2.0);",
+    "    }",
+    "    frag = vec4(ink, a * opacity);",
+    "  } else {",
+    "    vec2 cell = vec2(float(letter % 16), float(letter / 16));",
+    "    float coverage = texture(atlas, (cell + uv) / vec2(16.0, 6.0)).r;",
+    "    if (coverage < 0.067 || opacity < 0.01) discard;",
+    "    frag = vec4(ink, min(1.0, coverage * 1.27) * opacity);",
+    "  }",
+    "}"
+  ].join("\n");
+
+  class WinterForest {
     constructor(footprints) {
       const rng = new RNG(241219);
       this.spray = makeBoughTexture(rng);
@@ -1435,79 +1450,85 @@ class WinterForest {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.noise);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.canopyTex);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.shadows);
-gl.uniform2f(gl.getUniformLocation(this.landProg, 'viewport'), w, h);
-gl.uniform2f(gl.getUniformLocation(this.landProg, 'framing'), framing.at(0), framing.at(1));
-gl.uniform1f(gl.getUniformLocation(this.landProg, 'time'), time);
-gl.uniform1i(gl.getUniformLocation(this.landProg, 'forest'), 1);
-gl.bindVertexArray(this.emptyVao);
-gl.drawArrays(gl.TRIANGLES, 0, 3);
-gl.useProgram(this.moteProg);
-gl.uniform2f(gl.getUniformLocation(this.moteProg, 'viewport'), this.size.at(0), this.size.at(1));
-gl.uniform2f(gl.getUniformLocation(this.moteProg, 'framing'), framing.at(0), framing.at(1));
-gl.uniform1f(gl.getUniformLocation(this.moteProg, 'time'), time);
-gl.enable(gl.BLEND);
-gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-gl.bindVertexArray(this.moteVao);
-gl.drawArrays(gl.POINTS, 0, this.moteCount);
-gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-gl.viewport(...destViewport);
-gl.disable(gl.BLEND);
-gl.useProgram(this.blitProg);
-gl.activeTexture(gl.TEXTURE0);
-gl.bindTexture(gl.TEXTURE_2D, this.colorTex);
-gl.bindVertexArray(this.emptyVao);
-gl.drawArrays(gl.TRIANGLES, 0, 3);
-}
-}
-const scene = new Composition();
-scene.fir();
-scene.garland();
-scene.topper();
-scene.winter();
-scene.sparks();
-const messageParticles = prepareMessageParticles(scene);
-const environment = new WinterForest(scene.footprints);
-const atlasTex = makeAtlas();
-const pointProg = createProgram(POINT_VS, POINT_FS);
-gl.useProgram(pointProg);
-gl.uniform1i(gl.getUniformLocation(pointProg, 'atlas'), 0);
-function buildPointCloud(dataArray) {
-const vao = gl.createVertexArray();
-gl.bindVertexArray(vao);
-const buf = gl.createBuffer();
-gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dataArray), gl.STATIC_DRAW);
-const stride = 19 * 4;
-const attribs = Array.of(
-Array.of('position', 3, 0),
-Array.of('pigment', 3, 3),
-Array.of('size', 1, 6),
-Array.of('glyph', 1, 7),
-Array.of('material', 1, 8),
-Array.of('phase', 1, 9),
-Array.of('normal', 3, 10),
-Array.of('cue', 3, 13),
-Array.of('anchor', 3, 16)
-);
-for (const attr of attribs) {
-const loc = gl.getAttribLocation(pointProg, attr.at(0));
-gl.enableVertexAttribArray(loc);
-gl.vertexAttribPointer(loc, attr.at(1), gl.FLOAT, false, stride, attr.at(2) * 4);
-}
-gl.bindVertexArray(null);
-return { vao, count: dataArray.length / 19 };
-}
-const clouds = Array.of(buildPointCloud(scene.points), buildPointCloud(scene.halos));
-let paused = false;
-let elapsed = 0.0;
-let openTime = -1.0;
-let scrollTriggered = false;
-let timers = Array.of();
-let previous = performance.now() * 0.001;
-  const scrollOverlay = document.getElementById('scroll-overlay');
+      gl.uniform2f(gl.getUniformLocation(this.landProg, 'viewport'), w, h);
+      gl.uniform2f(gl.getUniformLocation(this.landProg, 'framing'), framing.at(0), framing.at(1));
+      gl.uniform1f(gl.getUniformLocation(this.landProg, 'time'), time);
+      gl.uniform1i(gl.getUniformLocation(this.landProg, 'forest'), 1);
+      gl.bindVertexArray(this.emptyVao);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      gl.useProgram(this.moteProg);
+      gl.uniform2f(gl.getUniformLocation(this.moteProg, 'viewport'), this.size.at(0), this.size.at(1));
+      gl.uniform2f(gl.getUniformLocation(this.moteProg, 'framing'), framing.at(0), framing.at(1));
+      gl.uniform1f(gl.getUniformLocation(this.moteProg, 'time'), time);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.bindVertexArray(this.moteVao);
+      gl.drawArrays(gl.POINTS, 0, this.moteCount);
+
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(...destViewport);
+      gl.disable(gl.BLEND);
+      gl.useProgram(this.blitProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.colorTex);
+      gl.bindVertexArray(this.emptyVao);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+  }
+
+  const scene = new Composition();
+  scene.fir();
+  scene.garland();
+  scene.topper();
+  scene.winter();
+  scene.sparks();
+  const bannerParticles = addMessageParticles(scene);
+
   const bannerCanvas = document.getElementById('banner-canvas');
-  const bannerContext = bannerCanvas.getContext('2d');
-  if (!bannerContext) throw new Error('No se pudo crear el contexto 2D del título.');
+  const bannerCtx = bannerCanvas ? bannerCanvas.getContext('2d') : null;
+
+  const environment = new WinterForest(scene.footprints);
+  const atlasTex = makeAtlas();
+  const pointProg = createProgram(POINT_VS, POINT_FS);
+  gl.useProgram(pointProg);
+  gl.uniform1i(gl.getUniformLocation(pointProg, 'atlas'), 0);
+
+  function buildPointCloud(dataArray) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dataArray), gl.STATIC_DRAW);
+    const stride = 19 * 4;
+    const attribs = Array.of(
+      Array.of('position', 3, 0),
+      Array.of('pigment', 3, 3),
+      Array.of('size', 1, 6),
+      Array.of('glyph', 1, 7),
+      Array.of('material', 1, 8),
+      Array.of('phase', 1, 9),
+      Array.of('normal', 3, 10),
+      Array.of('cue', 3, 13),
+      Array.of('anchor', 3, 16)
+    );
+    for (const attr of attribs) {
+      const loc = gl.getAttribLocation(pointProg, attr.at(0));
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, attr.at(1), gl.FLOAT, false, stride, attr.at(2) * 4);
+    }
+    gl.bindVertexArray(null);
+    return { vao, count: dataArray.length / 19 };
+  }
+
+  const clouds = Array.of(buildPointCloud(scene.points), buildPointCloud(scene.halos));
+  let paused = false;
+  let elapsed = 0.0;
+  let openTime = -1.0;
+  let scrollTriggered = false;
+  let timers = Array.of();
+  let previous = performance.now() * 0.001;
+  const scrollOverlay = document.getElementById('scroll-overlay');
   const parchment = document.getElementById('parchment');
   const photoModal = document.getElementById('photo-modal');
   const btnPlay = document.getElementById('btn-play');
@@ -1554,57 +1575,10 @@ let previous = performance.now() * 0.001;
     scrollOverlay.classList.add('hidden');
     scrollOverlay.classList.remove('scroll-open');
     parchment.classList.remove('appear', 'untie', 'unrolled');
-    bannerContext.clearRect(0, 0, bannerCanvas.width, bannerCanvas.height);
+    if (bannerCtx && bannerCanvas) {
+      bannerCtx.clearRect(0, 0, bannerCanvas.width, bannerCanvas.height);
+    }
     previous = performance.now() * 0.001;
-  }
-
-  function renderBanner(time) {
-    const rect = bannerCanvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const pixelWidth = Math.round(rect.width * dpr);
-    const pixelHeight = Math.round(rect.height * dpr);
-    if (bannerCanvas.width !== pixelWidth || bannerCanvas.height !== pixelHeight) {
-      bannerCanvas.width = pixelWidth;
-      bannerCanvas.height = pixelHeight;
-    }
-
-    bannerContext.setTransform(dpr, 0, 0, dpr, 0, 0);
-    bannerContext.clearRect(0, 0, rect.width, rect.height);
-    if (openTime < 0.0) return;
-
-    const centerX = rect.width * 0.5;
-    const centerY = rect.height * 0.5;
-    const targetScale = Math.min(rect.width * 0.88, rect.height * 2.35) / 2.4;
-    const startY = rect.height * 0.84;
-    bannerContext.fillStyle = 'rgb(82, 184, 255)';
-    bannerContext.globalCompositeOperation = 'lighter';
-
-    for (const particle of messageParticles) {
-      const age = time - (openTime + 1.4 + particle.delay);
-      if (age < 0.0) continue;
-
-      const u = Math.min(1.0, Math.max(0.0, age / 0.95));
-      const eased = u * u * u * (u * (u * 6.0 - 15.0) + 10.0);
-      const seed = particle.seed;
-      const swirlX = 0.35 * Math.sin(seed * TAU + u * 4.0) * (1.0 - eased);
-      const swirlY = 0.25 * Math.sin(u * Math.PI) + 0.20 * (1.0 - eased);
-      const x = centerX + (particle.x * eased + swirlX) * targetScale;
-      const idleMotion = 0.03 * Math.sin(time * 2.1 + seed * TAU) * eased * targetScale;
-      const targetY = centerY - particle.y * targetScale - idleMotion;
-      const y = startY * (1.0 - eased) + targetY * eased - swirlY * targetScale;
-      const radius = 0.85 + seed * 0.55;
-
-      const fade = Math.min(1.0, u / 0.25);
-      bannerContext.globalAlpha = 0.92 * fade * fade * (3.0 - 2.0 * fade);
-      bannerContext.beginPath();
-      bannerContext.arc(x, y, radius, 0, TAU);
-      bannerContext.fill();
-    }
-
-    bannerContext.globalAlpha = 1.0;
-    bannerContext.globalCompositeOperation = 'source-over';
   }
 
   btnPlay.onclick = (e) => {
@@ -1625,7 +1599,6 @@ let previous = performance.now() * 0.001;
 
   window.addEventListener('pointerdown', (e) => {
     startMusic();
-    // Si están tocando los botones de arriba, una foto Polaroid o el visor ampliado, no alternar la carta
     if (e.target.closest('#mini-controls') || e.target.closest('.polaroid') || !photoModal.classList.contains('hidden')) {
       return;
     }
@@ -1635,51 +1608,103 @@ let previous = performance.now() * 0.001;
       scrollOverlay.classList.toggle('hidden');
     }
   });
-function render(nowMs) {
-const now = nowMs * 0.001;
-if (!paused) elapsed += now - previous;
-previous = now;
 
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const width = Math.floor(window.innerWidth * dpr);
-const height = Math.floor(window.innerHeight * dpr);
-if (canvas.width !== width || canvas.height !== height) {
-canvas.width = width;
-canvas.height = height;
-}
-gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-gl.depthMask(true);
-gl.clearColor(0, 0, 0, 1);
-gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-const destViewport = Array.of(0, 0, width, height);
-gl.viewport(...destViewport);
-let pullback = Math.min(1.0, Math.max(0.0, (elapsed - 0.8) / 5.2));
-pullback = pullback ** 3 * (10.0 + pullback * (6.0 * pullback - 15.0));
-const framing = Array.of(1.62 + 1.12 * pullback, 0.79 + 0.21 * pullback);
-environment.draw(width, height, elapsed, framing, destViewport);
-gl.enable(gl.DEPTH_TEST);
-gl.enable(gl.BLEND);
-gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-gl.useProgram(pointProg);
-gl.activeTexture(gl.TEXTURE0);
-gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-gl.uniform2f(gl.getUniformLocation(pointProg, 'framing'), framing.at(0), framing.at(1));
-gl.uniform2f(gl.getUniformLocation(pointProg, 'viewport'), width, height);
-gl.uniform1f(gl.getUniformLocation(pointProg, 'time'), elapsed);
-gl.uniform1f(gl.getUniformLocation(pointProg, 'openTime'), openTime);
-gl.uniform1i(gl.getUniformLocation(pointProg, 'halos'), 0);
-gl.bindVertexArray(clouds.at(0).vao);
-gl.drawArrays(gl.POINTS, 0, clouds.at(0).count);
-gl.depthMask(false);
-gl.depthFunc(gl.LEQUAL);
-gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-gl.uniform1i(gl.getUniformLocation(pointProg, 'halos'), 1);
-gl.bindVertexArray(clouds.at(1).vao);
-gl.drawArrays(gl.POINTS, 0, clouds.at(1).count);
-gl.depthFunc(gl.LESS);
-gl.depthMask(true);
-renderBanner(elapsed);
-requestAnimationFrame(render);
-}
-requestAnimationFrame(render);
+  function drawBannerParticles(nowSec) {
+    if (!bannerCtx || !bannerCanvas) return;
+    const w = bannerCanvas.width;
+    const h = bannerCanvas.height;
+    bannerCtx.clearRect(0, 0, w, h);
+
+    if (openTime < 0.0 || !bannerParticles.length) return;
+
+    const spanW = w * 0.84;
+    const spanH = h * 0.68;
+    const cx = w * 0.5;
+    const cy = h * 0.52;
+
+    bannerCtx.save();
+    bannerCtx.textAlign = 'center';
+    bannerCtx.textBaseline = 'middle';
+    bannerCtx.font = 'bold 12px Consolas, monospace';
+
+    for (let i = 0; i < bannerParticles.length; i++) {
+      const pt = bannerParticles.at(i);
+      const startAt = openTime + 1.4 + pt.delay;
+      if (nowSec < startAt) continue;
+
+      const u = Math.max(0, Math.min(1, (nowSec - startAt) / pt.duration));
+      const e = smootherstep(0, 1, u);
+      const alpha = smootherstep(0, 0.25, u);
+      if (alpha <= 0.01) continue;
+
+      const targetX = cx + pt.nx * spanW;
+      const targetY = cy + pt.ny * spanH;
+
+      const swirlX = Math.sin(pt.seed * TAU + u * 4.0) * (1 - e) * 48;
+      const swirlY = Math.sin(u * Math.PI) * 26 + (1 - e) * 24;
+      const floatY = Math.sin(nowSec * 2.1 + pt.seed * TAU) * 2.5 * e;
+
+      const px = cx + (targetX - cx) * e + swirlX;
+      const py = cy + (targetY - cy) * e + swirlY + floatY;
+
+      const r = Math.round(pt.color.at(0) * 255);
+      const g = Math.round(pt.color.at(1) * 255);
+      const b = Math.round(pt.color.at(2) * 255);
+
+      bannerCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+      bannerCtx.fillText(pt.glyph, px, py);
+    }
+
+    bannerCtx.restore();
+  }
+
+  function render(nowMs) {
+    const now = nowMs * 0.001;
+    if (!paused) elapsed += now - previous;
+    previous = now;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.floor(window.innerWidth * dpr);
+    const height = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.depthMask(true);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const destViewport = Array.of(0, 0, width, height);
+    gl.viewport(...destViewport);
+    let pullback = Math.min(1.0, Math.max(0.0, (elapsed - 0.8) / 5.2));
+    pullback = pullback ** 3 * (10.0 + pullback * (6.0 * pullback - 15.0));
+    const framing = Array.of(1.62 + 1.12 * pullback, 0.79 + 0.21 * pullback);
+    environment.draw(width, height, elapsed, framing, destViewport);
+    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.useProgram(pointProg);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+    gl.uniform2f(gl.getUniformLocation(pointProg, 'framing'), framing.at(0), framing.at(1));
+    gl.uniform2f(gl.getUniformLocation(pointProg, 'viewport'), width, height);
+    gl.uniform1f(gl.getUniformLocation(pointProg, 'time'), elapsed);
+    gl.uniform1f(gl.getUniformLocation(pointProg, 'openTime'), openTime);
+    gl.uniform1i(gl.getUniformLocation(pointProg, 'halos'), 0);
+    gl.bindVertexArray(clouds.at(0).vao);
+    gl.drawArrays(gl.POINTS, 0, clouds.at(0).count);
+    gl.depthMask(false);
+    gl.depthFunc(gl.LEQUAL);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.uniform1i(gl.getUniformLocation(pointProg, 'halos'), 1);
+    gl.bindVertexArray(clouds.at(1).vao);
+    gl.drawArrays(gl.POINTS, 0, clouds.at(1).count);
+    gl.depthFunc(gl.LESS);
+    gl.depthMask(true);
+
+    drawBannerParticles(elapsed);
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
 })();
