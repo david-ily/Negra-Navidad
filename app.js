@@ -675,7 +675,7 @@
 
     const centerX = (minX + maxX) * 0.5;
     const centerY = (minY + maxY) * 0.5;
-    const scale = 3.0 / Math.max(1.0, maxX - minX);
+    const scale = 2.4 / Math.max(1.0, maxX - minX);
     const pointSize = Math.max(0.022, Math.min(0.036, scale * 3.1));
     const anchor = Array.of(0.0, 0.45, 2.15);
     const tint = Array.of(0.32, 0.72, 1.0);
