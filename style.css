@@ -531,9 +531,18 @@ canvas {
   transition: max-height 6s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.5s ease, width 0.5s ease;
 }
 @media (orientation: portrait) and (max-width: 650px) {
+  #scroll-overlay {
+    justify-content: flex-start;
+    padding-top: 72px;
+  }
+
+  .stage-horizontal {
+    margin-top: 24px;
+  }
+
   .main-banner-wrap {
     position: absolute;
-    top: 18px;
+    top: 8px;
     left: 50%;
     transform: translateX(-50%);
     width: min(74vw, 300px);
@@ -547,5 +556,6 @@ canvas {
     height: auto;
   }
 }
+
 
 
