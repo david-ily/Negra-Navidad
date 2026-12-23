@@ -338,19 +338,23 @@ canvas {
    CELULAR EN VERTICAL: Fotos más grandes y acercadas a la carta
    ========================================================= */
 @media (orientation: portrait) and (max-width: 650px) {
+  #mini-controls {
+    display: none;
+  }
+
   #scroll-overlay {
     justify-content: flex-start;
-    padding: 16px 4px 8px 4px; /* antes 40px */
-    gap: 2px;
+    padding: 0px 4px 8px 4px;
+    gap: 0px;
   }
 
   .main-banner-wrap {
-    width: min(72vw, 310px);
-    margin-top: -6px; /* o 0px si prefieres */
+    width: min(56vw, 240px);
+    margin-top: -12px;
   }
-
+  
   #banner-canvas {
-    max-height: 10.5dvh;
+    max-height: 7.5dvh;
   }
 
   .stage-horizontal {
