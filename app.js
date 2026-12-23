@@ -1617,15 +1617,13 @@
 
     if (openTime < 0.0 || !bannerParticles.length) return;
 
-    const spanW = w * 0.84;
-    const spanH = h * 0.68;
+    const spanW = w * 0.88;
+    const spanH = h * 0.74;
     const cx = w * 0.5;
     const cy = h * 0.52;
 
     bannerCtx.save();
-    bannerCtx.textAlign = 'center';
-    bannerCtx.textBaseline = 'middle';
-    bannerCtx.font = 'bold 12px Consolas, monospace';
+    bannerCtx.globalCompositeOperation = 'lighter';
 
     for (let i = 0; i < bannerParticles.length; i++) {
       const pt = bannerParticles.at(i);
@@ -1640,9 +1638,9 @@
       const targetX = cx + pt.nx * spanW;
       const targetY = cy + pt.ny * spanH;
 
-      const swirlX = Math.sin(pt.seed * TAU + u * 4.0) * (1 - e) * 48;
-      const swirlY = Math.sin(u * Math.PI) * 26 + (1 - e) * 24;
-      const floatY = Math.sin(nowSec * 2.1 + pt.seed * TAU) * 2.5 * e;
+      const swirlX = Math.sin(pt.seed * TAU + u * 4.0) * (1 - e) * 56;
+      const swirlY = Math.sin(u * Math.PI) * 28 + (1 - e) * 24;
+      const floatY = Math.sin(nowSec * 2.1 + pt.seed * TAU) * 2.2 * e;
 
       const px = cx + (targetX - cx) * e + swirlX;
       const py = cy + (targetY - cy) * e + swirlY + floatY;
@@ -1651,8 +1649,20 @@
       const g = Math.round(pt.color.at(1) * 255);
       const b = Math.round(pt.color.at(2) * 255);
 
-      bannerCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
-      bannerCtx.fillText(pt.glyph, px, py);
+      // Núcleo de partícula (grano nítido tipo el enjambre anterior)
+      const rad = 1.6 + (pt.seed % 0.9);
+      bannerCtx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(alpha * 0.92).toFixed(3)})`;
+      bannerCtx.beginPath();
+      bannerCtx.arc(px, py, rad, 0, TAU);
+      bannerCtx.fill();
+
+      // Halo suave en 1 de cada 4 partículas para no saturar
+      if ((i & 3) === 0) {
+        bannerCtx.fillStyle = `rgba(140, 215, 255, ${(alpha * 0.22).toFixed(3)})`;
+        bannerCtx.beginPath();
+        bannerCtx.arc(px, py, rad * 2.6, 0, TAU);
+        bannerCtx.fill();
+      }
     }
 
     bannerCtx.restore();
