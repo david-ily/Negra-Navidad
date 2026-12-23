@@ -239,13 +239,14 @@ canvas {
 }
 
 .letter-line {
-  font-family: 'Duddy-Regular', 'Comic Sans MS', cursive;
+  font-family: 'IndieFlower', 'Comic Sans MS', cursive;
   font-size: clamp(11px, 2.25dvh, 17px);
-  line-height: 1.38;
+  line-height: 1.6;
   color: #2b1d14;
   font-weight: 600;
   min-height: 1.38em;
 }
+
 
 .ribbon-svg {
   position: absolute;
