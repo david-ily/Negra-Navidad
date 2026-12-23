@@ -453,7 +453,6 @@ canvas {
     font-size: clamp(10.5px, 3dvh, 13.5px);
     line-height: 1.26;
   }
-
   #mini-controls {
     top: auto;
     bottom: 8px;
@@ -461,71 +460,28 @@ canvas {
     transform: scale(0.86);
     transform-origin: bottom right;
   }
-    /* Quitar los rodillos superior e inferior de la carta */
-  #parchment .roll,
-  #parchment .roll-top,
-  #parchment .roll-bottom {
-    display: none;
-  }
-  
-  #parchment .paper-body {
-    width: 100%;
-    border-radius: 10px;
-    border: none;
-    outline: none;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-  }
 }
+
+/* Estado final limpio del pergamino: con rodillos y desenrollado suave */
 #parchment .roll,
 #parchment .roll-top,
 #parchment .roll-bottom {
-  display: none !important;
-  height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
+  display: block;
+  height: clamp(15px, 2.5dvh, 21px);
+  margin: 0;
+  padding: 0;
 }
 
 #parchment .paper-body {
-  width: 100% !important;
-  border-radius: 10px;
-  border: none !important;
-  outline: none !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-}
-/* Desenrollado suave sin rodillos (sin aparecer de golpe) */
-#parchment .roll,
-#parchment .roll-top,
-#parchment .roll-bottom {
-  display: none !important;
+  width: 96%;
+  max-height: 0;
+  overflow: hidden;
+  border: none;
+  outline: none;
+  transition: max-height 2.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#parchment .paper-body {
-  width: 100% !important;
-  max-height: 0 !important;
-  overflow: hidden !important;
-  clip-path: inset(0 0 100% 0) !important;
-  border-radius: 10px;
-  border: none !important;
-  outline: none !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-  transition:
-    max-height 3.2s cubic-bezier(0.22, 1, 0.36, 1),
-    clip-path 3.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+#parchment.unrolled .paper-body,
+.scroll-open #parchment .paper-body {
+  max-height: 68dvh;
 }
-/* Recuperar los rodillos del pergamino */
-#parchment .roll,
-#parchment .roll-top,
-#parchment .roll-bottom {
-  display: block !important;
-  height: clamp(15px, 2.5dvh, 21px) !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Asegurar que el pergamino se despliegue y no quede pegado arriba */
-#parchment .paper-body {
-  width: 96% !important;
-  overflow: hidden !important;
-}
-
-
