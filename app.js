@@ -1524,6 +1524,60 @@ let previous = performance.now() * 0.001;
     timers = Array.of();
   }
 
+    const goldSparksEl = document.getElementById('gold-sparks');
+  let typeTimer = null;
+
+  function clearLetterTyping() {
+    if (typeTimer) {
+      clearTimeout(typeTimer);
+      typeTimer = null;
+    }
+    document.querySelectorAll('#parchment .letter-line').forEach((el) => {
+      el.textContent = '';
+    });
+    parchment.classList.remove('show-heading');
+  }
+
+  function spawnGoldSparks() {
+    if (!goldSparksEl) return;
+    goldSparksEl.innerHTML = '';
+    for (let i = 0; i < 26; i++) {
+      const angle = (Math.PI * 2 * i) / 26 + (Math.random() - 0.5) * 0.25;
+      const dist = 55 + Math.random() * 95;
+      const spark = document.createElement('span');
+      spark.className = 'gold-spark';
+      spark.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      spark.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+      spark.style.setProperty('--s', `${4 + Math.random() * 5}px`);
+      goldSparksEl.appendChild(spark);
+    }
+  }
+
+  function typeLetterLines() {
+    clearLetterTyping();
+    parchment.classList.add('show-heading');
+    const lines = Array.from(document.querySelectorAll('#parchment .letter-line'));
+    let lineIdx = 0;
+    let charIdx = 0;
+
+    const step = () => {
+      if (lineIdx >= lines.length) return;
+      const el = lines.at(lineIdx);
+      const chars = Array.from(el.dataset.text || '');
+      if (charIdx < chars.length) {
+        charIdx++;
+        el.textContent = chars.slice(0, charIdx).join('');
+        typeTimer = setTimeout(step, 28);
+      } else {
+        lineIdx++;
+        charIdx = 0;
+        typeTimer = setTimeout(step, 140);
+      }
+    };
+
+    typeTimer = setTimeout(step, 220);
+  }
+
   function triggerGiftOpen() {
     startMusic();
     if (openTime >= 0.0 || elapsed < 15.8) return;
@@ -1536,6 +1590,7 @@ let previous = performance.now() * 0.001;
 
     timers.push(setTimeout(() => {
       parchment.classList.add('untie');
+      spawnGoldSparks();
     }, 2200));
 
     timers.push(setTimeout(() => {
@@ -1544,12 +1599,15 @@ let previous = performance.now() * 0.001;
     }, 2700));
 
     timers.push(setTimeout(() => {
+      typeLetterLines();
       letterReady = true;
-    }, 4200));
+    }, 4050));
   }
 
   function restartAll() {
     clearTimers();
+    clearLetterTyping();
+    if (goldSparksEl) goldSparksEl.innerHTML = '';
     elapsed = 0.0;
     openTime = -1.0;
     scrollTriggered = false;
@@ -1558,7 +1616,7 @@ let previous = performance.now() * 0.001;
     btnPlay.textContent = '⏸ Pausar';
     scrollOverlay.classList.add('hidden');
     scrollOverlay.classList.remove('scroll-open');
-    parchment.classList.remove('appear', 'untie', 'unrolled');
+    parchment.classList.remove('appear', 'untie', 'unrolled', 'show-heading');
     previous = performance.now() * 0.001;
   }
 
