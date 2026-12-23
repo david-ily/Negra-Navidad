@@ -1,10 +1,17 @@
-(() => {
+(async () => {
   const canvas = document.getElementById('glcanvas');
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: true });
   if (!gl) {
     document.body.innerHTML = '<p style="padding:2rem">Tu navegador no soporta WebGL2.</p>';
     return;
   }
+  if (document.fonts && document.fonts.load) {
+  try {
+    await document.fonts.load('112px PlaylistScript');
+  } catch (error) {
+    console.warn('No se pudo cargar PlaylistScript:', error);
+  }
+}
 
   document.querySelectorAll('.polaroid img[data-name]').forEach((img) => {
     const base = 'assets/' + img.dataset.name;
