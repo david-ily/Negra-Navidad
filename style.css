@@ -150,6 +150,7 @@ canvas {
 .scroll-open .p6 { transform: rotate(10deg) scale(1);  transition-delay: 2.95s; }
 
 /* Pergamino con textura granulada */
+/* Pergamino con apertura desde el centro, sello dorado y chispas */
 .parchment {
   position: relative;
   flex: 1;
@@ -176,9 +177,15 @@ canvas {
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.75), inset 0 1px 3px rgba(255, 255, 255, 0.45);
   position: relative;
   z-index: 3;
+  transform: translateY(0);
+  transition: transform 1.25s cubic-bezier(0.25, 1, 0.35, 1);
 }
 
+.parchment.unrolled .roll-top { transform: translateY(-2px); }
+.parchment.unrolled .roll-bottom { transform: translateY(2px); }
+
 .paper-body {
+  position: relative;
   width: 96%;
   max-height: 0;
   overflow: hidden;
@@ -192,19 +199,56 @@ canvas {
   box-shadow: inset 0 12px 20px -8px rgba(35, 20, 5, 0.68),
               inset 0 -12px 20px -8px rgba(35, 20, 5, 0.68),
               0 10px 28px rgba(0, 0, 0, 0.72);
-  transition: max-height 1.4s cubic-bezier(0.25, 1, 0.35, 1);
+  clip-path: inset(50% 0 50% 0);
+  transition: max-height 1.35s cubic-bezier(0.25, 1, 0.35, 1),
+              clip-path 1.35s cubic-bezier(0.25, 1, 0.35, 1);
 }
 
-.parchment.unrolled .paper-body { max-height: 68dvh; }
+.parchment.unrolled .paper-body {
+  max-height: 68dvh;
+  clip-path: inset(0% 0 0% 0);
+}
+
+.corner-ornament {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(122, 86, 34, 0.65);
+  border-style: solid;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.8s;
+  pointer-events: none;
+}
+.corner-ornament.tl { top: 7px; left: 7px; border-width: 2px 0 0 2px; }
+.corner-ornament.tr { top: 7px; right: 7px; border-width: 2px 2px 0 0; }
+.corner-ornament.bl { bottom: 7px; left: 7px; border-width: 0 0 2px 2px; }
+.corner-ornament.br { bottom: 7px; right: 7px; border-width: 0 2px 2px 0; }
+.parchment.unrolled .corner-ornament { opacity: 1; }
 
 .letter-content {
   padding: clamp(10px, 2dvh, 20px) clamp(10px, 1.8vw, 18px);
   text-align: center;
   opacity: 0;
-  transition: opacity 0.8s ease 0.5s;
+  transition: opacity 0.45s ease 0.15s;
 }
 
 .parchment.unrolled .letter-content { opacity: 1; }
+
+.letter-heading {
+  font-family: 'PlaylistScript', 'IndieFlower', cursive;
+  font-size: clamp(18px, 3.2dvh, 26px);
+  font-weight: normal;
+  color: #3a230d;
+  margin-bottom: 6px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.parchment.show-heading .letter-heading {
+  opacity: 1;
+  transform: translateY(0);
+}
 
 .letter-line {
   font-family: 'IndieFlower', 'Comic Sans MS', cursive;
@@ -213,6 +257,7 @@ canvas {
   color: #090705;
   font-weight: 600;
   text-shadow: 0 0 1px rgba(0, 0, 0, 0.25);
+  min-height: 1.36em;
 }
 
 .emoji {
@@ -228,7 +273,7 @@ canvas {
   transform: translate(-50%, -50%);
   z-index: 4;
   pointer-events: none;
-  transition: opacity 0.5s ease 0.5s;
+  transition: opacity 0.5s ease 0.45s;
 }
 
 .ribbon-line, .ribbon-band {
@@ -246,6 +291,65 @@ canvas {
 .parchment.untie .ribbon-line,
 .parchment.untie .ribbon-band { stroke-dashoffset: 220; }
 .parchment.untie .ribbon-svg { opacity: 0; }
+
+.gold-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  color: #5c3708;
+  background: radial-gradient(circle at 32% 30%, #ffe699 0%, #d9a438 58%, #8f6014 100%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+  z-index: 5;
+  pointer-events: none;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.parchment.untie .gold-seal {
+  transform: scale(1.65) rotate(35deg);
+  opacity: 0;
+}
+
+#gold-sparks {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.gold-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6cc 0%, #ffbe3b 65%, transparent 100%);
+  box-shadow: 0 0 8px rgba(255, 198, 64, 0.95);
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  animation: sparkBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sparkBurst {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  70% { opacity: 0.95; }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1);
+  }
+}
 
 #photo-modal {
   position: fixed;
