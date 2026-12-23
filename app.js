@@ -1559,7 +1559,7 @@ let previous = performance.now() * 0.001;
     const lines = Array.from(document.querySelectorAll('#parchment .letter-line'));
     let lineIdx = 0;
     let charIdx = 0;
-
+    
     const step = () => {
       if (lineIdx >= lines.length) return;
       const el = lines.at(lineIdx);
@@ -1567,17 +1567,18 @@ let previous = performance.now() * 0.001;
       if (charIdx < chars.length) {
         charIdx++;
         el.textContent = chars.slice(0, charIdx).join('');
-        typeTimer = setTimeout(step, 28);
+        typeTimer = setTimeout(step, 55);
       } else {
         lineIdx++;
         charIdx = 0;
-        typeTimer = setTimeout(step, 140);
+        typeTimer = setTimeout(step, 280);
       }
     };
 
-    typeTimer = setTimeout(step, 220);
+    typeTimer = setTimeout(step, 450);
   }
-
+  
+  
   function triggerGiftOpen() {
     startMusic();
     if (openTime >= 0.0 || elapsed < 15.8) return;
@@ -1591,19 +1592,19 @@ let previous = performance.now() * 0.001;
     timers.push(setTimeout(() => {
       parchment.classList.add('untie');
       spawnGoldSparks();
-    }, 2200));
+    }, 2600));
 
     timers.push(setTimeout(() => {
       parchment.classList.add('unrolled');
       scrollOverlay.classList.add('scroll-open');
-    }, 2700));
+    }, 3600));
 
     timers.push(setTimeout(() => {
       typeLetterLines();
       letterReady = true;
-    }, 4050));
+    }, 6500));
   }
-
+  
   function restartAll() {
     clearTimers();
     clearLetterTyping();
