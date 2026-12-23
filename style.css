@@ -382,14 +382,14 @@ canvas {
 
   /* Fotos Polaroid notablemente más grandes */
   .polaroid {
-    width: 32.2vw;
-    max-width: 144px;
-    padding: 4px 4px 12px 4px;
+    width: 29vw;
+    max-width: 122px;
+    padding: 4px 4px 10px 4px;
   }
 
   .polaroid img {
-    height: 41vw;
-    max-height: 175px;
+    height: 34vw;
+    max-height: 145px;
     object-position: center 20%;
   }
 
