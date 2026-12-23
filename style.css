@@ -159,90 +159,71 @@ canvas {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: scale(0.88);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.9);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 21;
 }
 
 .parchment.appear { transform: scale(1); }
 
 .roll {
-  width: 102%;
-  height: clamp(13px, 2.2dvh, 18px);
-  border-radius: 10px;
+  width: 105%;
+  height: clamp(15px, 2.5dvh, 21px);
+  border-radius: 999px;
   background:
-    radial-gradient(rgba(45, 30, 10, 0.22) 1px, transparent 1.5px),
-    linear-gradient(180deg, #cbb894 0%, #a8936c 50%, #7d6a47 100%);
-  background-size: 4px 4px, 100% 100%;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.75), inset 0 1px 3px rgba(255, 255, 255, 0.45);
+    linear-gradient(90deg, rgba(80, 52, 20, 0.45), transparent 14%, transparent 86%, rgba(80, 52, 20, 0.45)),
+    linear-gradient(180deg, #f6ebd4 0%, #dec9a4 45%, #9e845b 100%);
+  box-shadow: 0 7px 16px rgba(0, 0, 0, 0.55), inset 0 2px 4px rgba(255, 255, 255, 0.7);
   position: relative;
   z-index: 3;
-  transform: translateY(0);
-  transition: transform 1.25s cubic-bezier(0.25, 1, 0.35, 1);
 }
-
-.parchment.unrolled .roll-top { transform: translateY(-2px); }
-.parchment.unrolled .roll-bottom { transform: translateY(2px); }
 
 .paper-body {
   position: relative;
   width: 96%;
   max-height: 0;
   overflow: hidden;
-  background-color: #b49f77;
-  background-image:
-    radial-gradient(rgba(50, 34, 12, 0.16) 1px, transparent 1.4px),
-    radial-gradient(rgba(255, 245, 220, 0.14) 1px, transparent 1.4px),
-    radial-gradient(circle at center, #c4b089 0%, #ad9870 72%, #8c7752 100%);
-  background-size: 4px 4px, 5px 5px, 100% 100%;
-  background-position: 0 0, 2px 2px, center;
-  box-shadow: inset 0 12px 20px -8px rgba(35, 20, 5, 0.68),
-              inset 0 -12px 20px -8px rgba(35, 20, 5, 0.68),
-              0 10px 28px rgba(0, 0, 0, 0.72);
-  clip-path: inset(50% 0 50% 0);
-  transition: max-height 1.35s cubic-bezier(0.25, 1, 0.35, 1),
-              clip-path 1.35s cubic-bezier(0.25, 1, 0.35, 1);
+  background:
+    radial-gradient(circle at 50% 12%, rgba(255, 248, 232, 0.92), rgba(235, 217, 186, 0.96) 70%, rgba(205, 181, 142, 0.98) 100%);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(145, 108, 58, 0.25);
+  transition: max-height 1.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .parchment.unrolled .paper-body {
   max-height: 68dvh;
-  clip-path: inset(0% 0 0% 0);
 }
 
-.corner-ornament {
+.paper-frame {
   position: absolute;
-  width: 18px;
-  height: 18px;
-  border-color: rgba(122, 86, 34, 0.65);
-  border-style: solid;
-  opacity: 0;
-  transition: opacity 0.6s ease 0.8s;
+  inset: 9px;
+  border: 1.5px solid rgba(176, 134, 82, 0.45);
+  border-radius: 8px;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.55s;
 }
-.corner-ornament.tl { top: 7px; left: 7px; border-width: 2px 0 0 2px; }
-.corner-ornament.tr { top: 7px; right: 7px; border-width: 2px 2px 0 0; }
-.corner-ornament.bl { bottom: 7px; left: 7px; border-width: 0 0 2px 2px; }
-.corner-ornament.br { bottom: 7px; right: 7px; border-width: 0 2px 2px 0; }
-.parchment.unrolled .corner-ornament { opacity: 1; }
+
+.parchment.unrolled .paper-frame { opacity: 1; }
 
 .letter-content {
-  padding: clamp(10px, 2dvh, 20px) clamp(10px, 1.8vw, 18px);
+  position: relative;
+  padding: clamp(12px, 2.2dvh, 22px) clamp(12px, 2vw, 20px);
   text-align: center;
   opacity: 0;
-  transition: opacity 0.45s ease 0.15s;
+  transition: opacity 0.4s ease 0.25s;
 }
 
 .parchment.unrolled .letter-content { opacity: 1; }
 
 .letter-heading {
   font-family: 'PlaylistScript', 'IndieFlower', cursive;
-  font-size: clamp(18px, 3.2dvh, 26px);
+  font-size: clamp(20px, 3.4dvh, 28px);
   font-weight: normal;
-  color: #3a230d;
+  color: #7c4d3a;
   margin-bottom: 6px;
   opacity: 0;
   transform: translateY(6px);
-  transition: opacity 0.55s ease, transform 0.55s ease;
+  transition: opacity 0.5s ease, transform 0.5s ease;
 }
 
 .parchment.show-heading .letter-heading {
@@ -253,102 +234,56 @@ canvas {
 .letter-line {
   font-family: 'IndieFlower', 'Comic Sans MS', cursive;
   font-size: clamp(11px, 2.25dvh, 17px);
-  line-height: 1.36;
-  color: #090705;
+  line-height: 1.38;
+  color: #2b1d14;
   font-weight: 600;
-  text-shadow: 0 0 1px rgba(0, 0, 0, 0.25);
-  min-height: 1.36em;
-}
-
-.emoji {
-  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  min-height: 1.38em;
 }
 
 .ribbon-svg {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 190px;
-  height: 76px;
+  width: 230px;
+  height: 92px;
   transform: translate(-50%, -50%);
   z-index: 4;
   pointer-events: none;
-  transition: opacity 0.5s ease 0.45s;
+  transition: opacity 0.35s ease, transform 0.45s ease;
 }
 
 .ribbon-line, .ribbon-band {
-  fill: none;
-  stroke: #e32434;
-  stroke-width: 4.2;
-  stroke-linecap: round;
+  fill: #d62839;
+  stroke: #9e1524;
+  stroke-width: 2;
   stroke-linejoin: round;
-  filter: drop-shadow(0 0 6px rgba(255, 50, 70, 0.85));
-  stroke-dasharray: 220;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 0.85s ease-in-out;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
 }
 
-.parchment.untie .ribbon-line,
-.parchment.untie .ribbon-band { stroke-dashoffset: 220; }
-.parchment.untie .ribbon-svg { opacity: 0; }
-
-.gold-seal {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 34px;
-  height: 34px;
-  margin: -17px 0 0 -17px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  color: #5c3708;
-  background: radial-gradient(circle at 32% 30%, #ffe699 0%, #d9a438 58%, #8f6014 100%);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.65);
-  z-index: 5;
-  pointer-events: none;
-  transition: transform 0.45s ease, opacity 0.45s ease;
-}
-
-.parchment.untie .gold-seal {
-  transform: scale(1.65) rotate(35deg);
+.parchment.untie .ribbon-svg {
   opacity: 0;
+  transform: translate(-50%, -50%) scale(1.25);
 }
 
 #gold-sparks {
   position: absolute;
-  inset: 0;
+  inset: -24px;
   z-index: 6;
   pointer-events: none;
-  overflow: visible;
 }
 
 .gold-spark {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: var(--s, 6px);
-  height: var(--s, 6px);
   border-radius: 50%;
-  background: radial-gradient(circle, #fff6cc 0%, #ffbe3b 65%, transparent 100%);
-  box-shadow: 0 0 8px rgba(255, 198, 64, 0.95);
-  transform: translate(-50%, -50%) scale(0.4);
+  background: radial-gradient(circle, #fff8d6 0%, #f5be4f 55%, transparent 100%);
   opacity: 0;
-  animation: sparkBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: bokehFloat 2.4s ease-out forwards;
 }
 
-@keyframes sparkBurst {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(0.5);
-  }
-  70% { opacity: 0.95; }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.1);
-  }
+@keyframes bokehFloat {
+  0% { opacity: 0; transform: translate(0, 10px) scale(0.4); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.25); }
 }
 
 #photo-modal {
