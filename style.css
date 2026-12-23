@@ -370,11 +370,11 @@ canvas {
 
   /* Acercamos las fotos de arriba y abajo hacia el pergamino */
   .left-col {
-    margin-bottom: -14px;
+    margin-bottom: -30px;
   }
 
   .right-col {
-    margin-top: -14px;
+    margin-top: -30px;
   }
 
   .left-col .polaroid { transform: translateY(-25px) scale(0.65) rotate(-18deg); }
@@ -407,6 +407,15 @@ canvas {
     font-size: clamp(11px, 3.2vw, 14px);
     line-height: 1.32;
   }
+    /* Inclinaciones variadas para las 6 fotos en vertical */
+  .scroll-open .p1 { transform: rotate(-16deg) scale(1); transition-delay: 0.70s; }
+  .scroll-open .p2 { transform: rotate(12deg) scale(1);  transition-delay: 1.60s; }
+  .scroll-open .p3 { transform: rotate(-7deg) scale(1);  transition-delay: 2.50s; }
+
+  .scroll-open .p4 { transform: rotate(15deg) scale(1);  transition-delay: 1.15s; }
+  .scroll-open .p5 { transform: rotate(-13deg) scale(1); transition-delay: 2.05s; }
+  .scroll-open .p6 { transform: rotate(8deg) scale(1);   transition-delay: 2.95s; }
+}
 }
 
 /* =========================================================
