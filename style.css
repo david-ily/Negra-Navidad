@@ -348,17 +348,18 @@ canvas {
     gap: 8px;
   }
 
-  /* Título más arriba y compacto */
+  /* Solo el título más arriba y compacto */
   .main-banner-wrap {
-    width: min(64vw, 270px);
-    margin-top: -16px;
-    margin-bottom: 4px;
+    width: min(62vw, 260px);
+    margin-top: -34px;
+    margin-bottom: -10px;
     z-index: 30;
   }
-  
+
   #banner-canvas {
-    max-height: 8.5dvh;
+    max-height: 7dvh;
   }
+
 
   /* Fotos y carta un poco más abajo para dejar respirar el título */
   .stage-horizontal {
