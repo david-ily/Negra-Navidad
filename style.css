@@ -10,6 +10,11 @@
   src: url('assets/IndieFlower-Regular.ttf') format('truetype');
   font-display: swap;
 }
+@font-face {
+  font-family: 'Duddy-Regular';
+  src: url('assets/Duddy-Regular.ttf') format('truetype');
+  font-display: swap;
+}
 
 * {
   box-sizing: border-box;
@@ -232,7 +237,7 @@ canvas {
 }
 
 .letter-line {
-  font-family: 'IndieFlower', 'Comic Sans MS', cursive;
+  font-family: 'Duddy-Regular', 'Comic Sans MS', cursive;
   font-size: clamp(11px, 2.25dvh, 17px);
   line-height: 1.38;
   color: #2b1d14;
