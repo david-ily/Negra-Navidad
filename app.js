@@ -640,7 +640,6 @@
       }
     }
   }
-
   function addMessageParticles(composition) {
     const W = 1200, H = 420;
     const off = document.createElement('canvas');
@@ -675,7 +674,7 @@
 
     const centerX = (minX + maxX) * 0.5;
     const centerY = (minY + maxY) * 0.5;
-    const scale = 2.4 / Math.max(1.0, maxX - minX);
+    const scale = 1.85 / Math.max(1.0, maxX - minX);
     const pointSize = Math.max(0.022, Math.min(0.036, scale * 3.1));
     const anchor = Array.of(0.0, 0.45, 2.15);
     const tint = Array.of(0.32, 0.72, 1.0);
@@ -697,7 +696,7 @@
         const delay = composition.motionRng.uniform(0.05, 0.45);
         const seed = composition.motionRng.next();
         composition.add(
-          [(sampleX - centerX) * scale, 5.10 - (sampleY - centerY) * scale, 3.25],
+          [(sampleX - centerX) * scale, 5.65 - (sampleY - centerY) * scale, 3.25],
           tint,
           pointSize,
           '@#',
@@ -712,6 +711,7 @@
     }
     console.info('Partículas del título preparadas:', count);
   }
+
 
   const PROJECTION = [
     "uniform vec2 framing;",
