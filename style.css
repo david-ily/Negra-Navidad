@@ -461,4 +461,19 @@ canvas {
     transform: scale(0.86);
     transform-origin: bottom right;
   }
+    /* Quitar los rodillos superior e inferior de la carta */
+  #parchment .roll,
+  #parchment .roll-top,
+  #parchment .roll-bottom {
+    display: none;
+  }
+  
+  #parchment .paper-body {
+    width: 100%;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
 }
+
