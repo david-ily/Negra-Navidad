@@ -370,11 +370,11 @@ canvas {
 
   /* Acercamos las fotos de arriba y abajo hacia el pergamino */
   .left-col {
-    margin-bottom: -30px;
+    margin-bottom: -25px;
   }
 
   .right-col {
-    margin-top: -30px;
+    margin-top: -25px;
   }
 
   .left-col .polaroid { transform: translateY(-25px) scale(0.65) rotate(-18deg); }
