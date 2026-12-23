@@ -12,9 +12,11 @@
 }
 @font-face {
   font-family: 'Duddy-Regular';
-  src: url('assets/Duddy-Regular.ttf') format('truetype');
+  src: url('assets/Duddy-Regular.otf') format('opentype'),
+       url('assets/Duddy Regular.otf') format('opentype');
   font-display: swap;
 }
+
 
 * {
   box-sizing: border-box;
