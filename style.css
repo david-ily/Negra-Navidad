@@ -476,4 +476,20 @@ canvas {
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
   }
 }
+#parchment .roll,
+#parchment .roll-top,
+#parchment .roll-bottom {
+  display: none !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#parchment .paper-body {
+  width: 100% !important;
+  border-radius: 10px;
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+}
 
