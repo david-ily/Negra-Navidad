@@ -77,8 +77,7 @@ canvas {
   z-index: 26;
 }
 
-/* Título ASCII dibujado en Canvas idéntico al de Python */
-/* Título más pequeño y centrado (solo este ajuste) */
+/* Título más pequeño y centrado */
 .main-banner-wrap {
   display: flex;
   justify-content: center;
@@ -97,17 +96,6 @@ canvas {
   max-height: 11.5dvh;
   display: block;
   margin: 0 auto;
-}
-
-@media (orientation: portrait) and (max-width: 650px) {
-  .main-banner-wrap {
-    width: min(72vw, 310px);
-    margin-top: 6px;
-  }
-
-  #banner-canvas {
-    max-height: 10.5dvh;
-  }
 }
 
 .stage-horizontal {
@@ -309,8 +297,13 @@ canvas {
     gap: 2px;
   }
 
+  .main-banner-wrap {
+    width: min(72vw, 310px);
+    margin-top: 6px;
+  }
+
   #banner-canvas {
-    max-height: 14dvh;
+    max-height: 10.5dvh;
   }
 
   .stage-horizontal {
