@@ -186,7 +186,7 @@ canvas {
   background:
     radial-gradient(circle at 50% 12%, rgba(255, 248, 232, 0.92), rgba(235, 217, 186, 0.96) 70%, rgba(205, 181, 142, 0.98) 100%);
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(145, 108, 58, 0.25);
-  transition: max-height 4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: max-height 6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .parchment.unrolled .paper-body {
@@ -478,7 +478,7 @@ canvas {
   overflow: hidden;
   border: none;
   outline: none;
-  transition: max-height 4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: max-height 6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #parchment.unrolled .paper-body,
@@ -501,6 +501,6 @@ canvas {
 .scroll-open .parchment .paper-body {
   width: 100%;
   border-radius: 6px;
-  transition: max-height 4s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.5s ease, width 0.5s ease;
+  transition: max-height 6s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.5s ease, width 0.5s ease;
 }
 
