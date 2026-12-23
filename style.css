@@ -340,13 +340,13 @@ canvas {
 @media (orientation: portrait) and (max-width: 650px) {
   #scroll-overlay {
     justify-content: flex-start;
-    padding: 40px 4px 8px 4px;
+    padding: 16px 4px 8px 4px; /* antes 40px */
     gap: 2px;
   }
 
   .main-banner-wrap {
     width: min(72vw, 310px);
-    margin-top: 6px;
+    margin-top: -6px; /* o 0px si prefieres */
   }
 
   #banner-canvas {
@@ -382,14 +382,14 @@ canvas {
 
   /* Fotos Polaroid notablemente más grandes */
   .polaroid {
-    width: 29vw;
-    max-width: 122px;
-    padding: 4px 4px 10px 4px;
+    width: 32.2vw;
+    max-width: 144px;
+    padding: 4px 4px 12px 4px;
   }
 
   .polaroid img {
-    height: 34vw;
-    max-height: 145px;
+    height: 41vw;
+    max-height: 175px;
     object-position: center 20%;
   }
 
@@ -415,7 +415,7 @@ canvas {
   .scroll-open .p4 { transform: rotate(15deg) scale(1);  transition-delay: 1.15s; }
   .scroll-open .p5 { transform: rotate(-13deg) scale(1); transition-delay: 2.05s; }
   .scroll-open .p6 { transform: rotate(8deg) scale(1);   transition-delay: 2.95s; }
-}
+  }
 }
 
 /* =========================================================
