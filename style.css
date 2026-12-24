@@ -66,7 +66,7 @@ canvas {
 /* 👇 PEGA ESTO JUSTO AQUÍ DEBAJO 👇 */
 .main-banner {
   font-family: 'PlaylistScript', cursive;
-  font-size: clamp(32px, 5.4dvh, 48px);
+  font-size: clamp(38px, 6.8dvh, 62px);
   font-weight: normal;
   line-height: 0.94;
   text-align: center;
@@ -89,8 +89,8 @@ canvas {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: min(76vw, 380px);
-  max-width: 380px;
+  width: min(88vw, 480px);
+  max-width: 480px;
   margin: 0 auto;
   flex-shrink: 0;
   z-index: 24;
@@ -100,7 +100,7 @@ canvas {
 #banner-canvas {
   width: 100%;
   height: auto;
-  max-height: 11.5dvh;
+  max-height: 15dvh;
   display: block;
   margin: 0 auto;
 }
@@ -545,13 +545,13 @@ canvas {
     top: 8px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(74vw, 300px);
+    width: min(88vw, 380px);
     margin: 0;
     z-index: 40;
   }
 
   #banner-canvas {
-    max-height: 9dvh;
+    max-height: 12dvh;
     width: 100%;
     height: auto;
   }
