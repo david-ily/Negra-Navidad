@@ -648,7 +648,7 @@
     const ctx = off.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('No se pudo crear el lienzo 2D para muestrear el título.');
 
-    ctx.font = '96px PlaylistScript, cursive';
+    ctx.font = '120px PlaylistScript, cursive';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#fff';
@@ -674,7 +674,7 @@
 
     const centerX = (minX + maxX) * 0.5;
     const centerY = (minY + maxY) * 0.5;
-    const scale = 1.85 / Math.max(1.0, maxX - minX);
+    const scale = 2.2 / Math.max(1.0, maxX - minX);
     const pointSize = Math.max(0.022, Math.min(0.036, scale * 3.1));
     const anchor = Array.of(0.0, 0.45, 2.15);
     const tint = Array.of(0.32, 0.72, 1.0);
